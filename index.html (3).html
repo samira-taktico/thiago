@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Dashboard — Thiago Queiroz</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0B1F3A;--blue-mid:#122948;--blue-card:#0e2441;--blue-light:#1a3a63;
+  --mustard:#D4A017;--mustard-light:#F0BA2A;--mustard-pale:rgba(212,160,23,.12);
+  --white:#F8F5EE;--gray:#8A9AB5;--gray-light:#C5CFDC;
+  --teal:#5ABCBC;--green:#5DBE8A;--purple:#8B6FC1;--red:#C0504A;--sky:#4A8FC1;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--blue);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;}
+
+header{position:relative;padding:clamp(20px,4vw,52px) clamp(16px,4vw,48px) clamp(16px,3vw,36px);border-bottom:1px solid rgba(212,160,23,.2);overflow:hidden;}
+header::before{content:'';position:absolute;top:-60px;right:-60px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(212,160,23,.13) 0%,transparent 70%);pointer-events:none;}
+.hd-eye{font-size:clamp(9px,2vw,11px);font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--mustard);margin-bottom:10px;}
+.hd-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,8vw,80px);line-height:.92;letter-spacing:.01em;}
+.hd-title span{color:var(--mustard);display:block;}
+.hd-meta{margin-top:16px;display:flex;gap:clamp(10px,2.5vw,28px);flex-wrap:wrap;}
+.hd-item{display:flex;flex-direction:column;gap:3px;}
+.hd-label{font-size:clamp(9px,1.8vw,10px);letter-spacing:.12em;text-transform:uppercase;color:var(--gray);font-weight:500;}
+.hd-val{font-size:clamp(11px,2.3vw,13px);font-weight:400;}
+
+.main-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,.08);padding:0 clamp(12px,4vw,48px);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:0;z-index:50;background:var(--blue);}
+.main-tabs::-webkit-scrollbar{display:none;}
+.mtab{background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:clamp(10px,2.2vw,12px);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);padding:clamp(12px,2.5vw,18px) clamp(12px,2.5vw,22px);border-bottom:2px solid transparent;transition:color .25s,border-color .25s;white-space:nowrap;min-height:44px;}
+.mtab:hover{color:var(--white);}
+.mtab.active{color:var(--mustard);border-bottom-color:var(--mustard);}
+
+.tab-sec{display:none;padding:clamp(16px,4vw,48px);}
+.tab-sec.active{display:block;}
+.sec-label{font-size:clamp(9px,1.8vw,10px);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mustard);margin-bottom:14px;}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,5vw,34px);letter-spacing:.02em;margin-bottom:6px;}
+.sec-desc{font-size:clamp(11px,2.2vw,13px);color:var(--gray);line-height:1.7;max-width:700px;margin-bottom:24px;}
+
+.pillars-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.pilar-card{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:clamp(18px,3vw,26px);position:relative;overflow:hidden;transition:border-color .3s;}
+.pilar-card:hover{border-color:rgba(212,160,23,.4);}
+.pilar-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.pc-a::before{background:var(--mustard);}
+.pc-b::before{background:var(--sky);}
+.pc-c::before{background:var(--purple);}
+.pilar-tag{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;}
+.pc-a .pilar-tag{color:var(--mustard);}
+.pc-b .pilar-tag{color:var(--sky);}
+.pc-c .pilar-tag{color:var(--purple);}
+.pilar-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(20px,3.5vw,28px);margin-bottom:7px;}
+.pilar-desc{font-size:clamp(11px,2vw,12px);color:var(--gray);line-height:1.65;margin-bottom:12px;}
+.pilar-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.ptag{font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.06);color:var(--gray-light);}
+
+.narrative-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden;margin-bottom:32px;}
+.nf-block{padding:clamp(16px,3vw,26px);position:relative;}
+.nf-block:not(:last-child){border-right:1px solid rgba(255,255,255,.08);}
+.nf-tag{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px;}
+.nf-tag.at{color:var(--sky);}
+.nf-tag.de{color:var(--mustard);}
+.nf-tag.ac{color:var(--green);}
+.nf-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(18px,3.5vw,24px);margin-bottom:7px;}
+.nf-text{font-size:clamp(11px,2vw,12px);color:var(--gray);line-height:1.7;}
+.nf-els{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;}
+.nf-el{font-size:10px;font-weight:500;padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.06);color:var(--gray-light);}
+.strat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:32px;}
+.strat-card{background:var(--blue-card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:clamp(16px,2.5vw,24px);position:relative;overflow:hidden;transition:border-color .3s;}
+.strat-card:hover{border-color:rgba(212,160,23,.35);}
+.strat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.sc-g::before{background:var(--mustard);}
+.sc-b::before{background:var(--sky);}
+.sc-p::before{background:var(--purple);}
+.sc-r::before{background:var(--red);}
+.sc-gr::before{background:var(--green);}
+.sc-t::before{background:var(--teal);}
+.sc-ico{font-size:22px;margin-bottom:10px;}
+.sc-lbl{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mustard);margin-bottom:4px;}
+.sc-nm{font-family:'Bebas Neue',sans-serif;font-size:clamp(15px,2.5vw,20px);margin-bottom:6px;}
+.sc-ds{font-size:clamp(10px,1.8vw,12px);color:var(--gray);line-height:1.6;}
+.quadros-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px;}
+.qcard{background:var(--blue-card);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:clamp(12px,2vw,18px);transition:border-color .3s;}
+.qcard:hover{border-color:rgba(212,160,23,.35);}
+.qcard-ico{font-size:20px;margin-bottom:7px;}
+.qcard-nm{font-family:'Bebas Neue',sans-serif;font-size:clamp(13px,2.2vw,17px);margin-bottom:3px;color:var(--mustard);}
+.qcard-fr{font-size:10px;color:var(--gray);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.qcard-ds{font-size:clamp(10px,1.8vw,11px);color:var(--gray);line-height:1.6;}
+.voice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.vcard{background:var(--blue-card);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:clamp(14px,2.5vw,22px);}
+.vcard-lbl{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mustard);margin-bottom:10px;}
+.vlist{list-style:none;}
+.vlist li{font-size:clamp(10px,2vw,12px);color:var(--gray);line-height:1.7;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.vlist li:last-child{border-bottom:none;}
+.vlist li::before{content:'→ ';color:var(--mustard);}
+
+.week-block{margin-bottom:44px;}
+.week-hd{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.week-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,7vw,64px);line-height:1;color:rgba(212,160,23,.2);letter-spacing:.02em;min-width:64px;}
+.week-info{}
+.week-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,3vw,22px);letter-spacing:.04em;}
+.week-sub{font-size:clamp(10px,2vw,12px);color:var(--gray);margin-top:2px;}
+.week-div{flex:1;height:1px;background:linear-gradient(to right,rgba(212,160,23,.3),transparent);}
+.cards-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.vcard-feed{background:var(--blue-mid);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;position:relative;}
+.vcard-feed:hover{transform:translateY(-4px);border-color:rgba(212,160,23,.35);box-shadow:0 12px 32px rgba(0,0,0,.4);}
+.vcard-top{padding:14px 12px 10px;}
+.vcard-day-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.vcard-day{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);}
+.vcard-badge{font-family:'Bebas Neue',sans-serif;font-size:16px;color:rgba(212,160,23,.5);}
+.pill{display:inline-flex;align-items:center;font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:20px;margin-bottom:8px;}
+.pill-a{background:rgba(212,160,23,.15);color:var(--mustard);}
+.pill-b{background:rgba(74,143,193,.15);color:var(--sky);}
+.pill-c{background:rgba(139,111,193,.15);color:#9B80D4;}
+.vcard-title{font-weight:500;font-size:clamp(11px,1.8vw,13px);line-height:1.45;min-height:52px;}
+.vcard-bot{border-top:1px solid rgba(255,255,255,.06);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;}
+.vcard-obj{font-size:10px;color:var(--gray);}
+.vcard-arr{width:20px;height:20px;border-radius:50%;background:rgba(212,160,23,.1);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mustard);transition:background .2s;flex-shrink:0;}
+.vcard-feed:hover .vcard-arr{background:rgba(212,160,23,.25);}
+
+.feed-legend{display:flex;gap:20px;flex-wrap:wrap;padding:0 0 36px;}
+.leg-it{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--gray);}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(6,14,26,.88);z-index:200;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);}
+.modal-ov.open{display:flex;}
+.modal{background:var(--blue-mid);border:1px solid rgba(212,160,23,.3);border-radius:16px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;animation:slideUp .3s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-hd{padding:22px 22px 16px;border-bottom:1px solid rgba(255,255,255,.07);position:sticky;top:0;background:var(--blue-mid);z-index:1;}
+.modal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.modal-close{background:rgba(255,255,255,.07);border:none;color:var(--gray);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.modal-close:hover{background:rgba(255,255,255,.14);}
+.modal-title{font-weight:500;font-size:clamp(15px,3vw,19px);line-height:1.3;}
+.modal-bd{padding:20px 22px 24px;}
+.modal-sec{margin-bottom:18px;}
+.modal-sec-lbl{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mustard);margin-bottom:7px;}
+.modal-text{font-size:clamp(12px,2.2vw,14px);color:var(--gray-light);line-height:1.65;}
+.gancho-box{background:rgba(212,160,23,.08);border-left:3px solid var(--mustard);border-radius:4px;padding:10px 14px;font-size:clamp(12px,2.2vw,14px);color:#F5D57A;line-height:1.5;font-style:italic;}
+.estru-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.estru-item{background:rgba(255,255,255,.04);border-radius:8px;padding:10px;}
+.estru-parte{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mustard);margin-bottom:5px;}
+.estru-text{font-size:clamp(10px,1.8vw,12px);color:var(--gray-light);line-height:1.5;}
+.cta-block{background:var(--blue-light);border-radius:8px;padding:12px 14px;display:flex;gap:9px;align-items:flex-start;}
+.cta-ico{color:var(--mustard);font-size:13px;margin-top:1px;flex-shrink:0;}
+.cta-text{font-size:clamp(11px,2vw,13px);color:var(--white);line-height:1.5;}
+.obj-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border-radius:6px;padding:5px 9px;font-size:12px;color:var(--gray-light);}
+
+.sub-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;}
+.stab{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:clamp(7px,2vw,10px) clamp(12px,2.5vw,18px);font-family:'DM Sans',sans-serif;font-size:clamp(10px,2vw,11px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);cursor:pointer;transition:all .25s;min-height:40px;}
+.stab:hover{color:var(--white);border-color:rgba(255,255,255,.25);}
+.stab.active{background:var(--mustard-pale);border-color:var(--mustard);color:var(--mustard);}
+.sub-sec{display:none;}
+.sub-sec.active{display:block;}
+
+.leg-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding:clamp(8px,2vw,14px) clamp(12px,2.5vw,18px);background:var(--blue-mid);border-radius:10px;}
+.lb-it{display:flex;align-items:center;gap:6px;}
+.lb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.lb-lbl{font-size:clamp(10px,2vw,11px);color:var(--gray);}
+.fmt-bar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;padding:clamp(8px,2vw,12px) clamp(12px,2.5vw,18px);background:rgba(42,138,138,.08);border:1px solid rgba(90,188,188,.15);border-radius:10px;}
+.fmt-it{display:flex;align-items:center;gap:5px;font-size:clamp(9px,1.8vw,11px);color:var(--gray);}
+.fmt-dot{width:6px;height:6px;border-radius:2px;background:var(--teal);flex-shrink:0;}
+
+.week-sel{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px;}
+.wbtn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:clamp(7px,2vw,10px) clamp(10px,2.5vw,16px);font-family:'DM Sans',sans-serif;font-size:clamp(10px,2vw,11px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);cursor:pointer;transition:all .25s;min-height:40px;}
+.wbtn:hover{color:var(--white);border-color:rgba(255,255,255,.25);}
+.wbtn.active{background:var(--mustard-pale);border-color:var(--mustard);color:var(--mustard);}
+
+.wgrid-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:rgba(212,160,23,.3) transparent;}
+.wgrid-wrap::-webkit-scrollbar{height:4px;}
+.wgrid-wrap::-webkit-scrollbar-thumb{background:rgba(212,160,23,.35);border-radius:2px;}
+.wgrid{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;min-width:910px;}
+.dcol{display:flex;flex-direction:column;gap:6px;}
+.dhdr{text-align:center;padding:8px 4px;background:var(--blue-mid);border-radius:8px;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mustard);}
+.dnum{font-family:'Bebas Neue',sans-serif;font-size:18px;display:block;margin-bottom:1px;color:var(--white);}
+.scard{background:var(--blue-card);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.scard::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;}
+.scard:hover{border-color:rgba(212,160,23,.4);}
+.scard-pilar{font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+.scard-title{font-size:10px;color:var(--white);line-height:1.5;margin-bottom:3px;font-weight:400;}
+.scard-fmt{font-size:9px;color:var(--teal);margin-bottom:2px;}
+.scard-type{font-size:9px;color:var(--gray);}
+.scard-fmtbadge{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;margin-bottom:4px;}
+.fmt-video{background:rgba(212,160,23,.15);color:var(--mustard);}
+.fmt-photo{background:rgba(74,143,193,.12);color:#7BBCE0;}
+.fmt-poll{background:rgba(74,143,193,.15);color:var(--sky);}
+.fmt-box{background:rgba(139,111,193,.15);color:var(--purple);}
+.fmt-react{background:rgba(192,80,74,.15);color:#E07A75;}
+.fmt-cta{background:rgba(46,139,87,.15);color:var(--green);}
+.fmt-pov{background:rgba(192,80,74,.15);color:#E07A75;}
+.fmt-behind{background:rgba(42,138,138,.15);color:var(--teal);}
+
+.p-aut::before{background:var(--mustard);}.p-aut .scard-pilar{color:var(--mustard);}
+.p-hum::before{background:var(--sky);}.p-hum .scard-pilar{color:var(--sky);}
+.p-eng::before{background:var(--purple);}.p-eng .scard-pilar{color:var(--purple);}
+.p-con::before{background:var(--green);}.p-con .scard-pilar{color:var(--green);}
+.p-pov::before{background:var(--red);}.p-pov .scard-pilar{color:var(--red);}
+
+.day-list{display:flex;flex-direction:column;gap:14px;}
+.day-block{background:var(--blue-card);border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden;}
+.day-hd{display:flex;align-items:center;gap:12px;padding:clamp(12px,2.5vw,18px) clamp(14px,3vw,22px);border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;user-select:none;min-height:68px;transition:background .2s;}
+.day-hd:hover{background:rgba(255,255,255,.02);}
+.day-num-b{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,4vw,30px);color:var(--mustard);min-width:38px;line-height:1;flex-shrink:0;}
+.day-info{flex:1;min-width:0;}
+.day-wd{font-size:clamp(9px,1.8vw,10px);color:var(--gray);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px;}
+.day-theme{font-size:clamp(12px,2.5vw,14px);font-weight:500;line-height:1.3;}
+.day-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.day-obj{font-size:clamp(9px,1.8vw,10px);color:var(--gray);}
+.day-fmts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+.day-fmt-pill{font-size:9px;font-weight:600;padding:1px 5px;border-radius:3px;letter-spacing:.04em;}
+.day-toggle{font-size:14px;color:var(--gray);transition:transform .3s;flex-shrink:0;padding:4px;}
+.day-toggle.open{transform:rotate(180deg);}
+.stories-seq{display:none;padding:0 clamp(12px,3vw,22px) clamp(12px,3vw,22px);}
+.stories-seq.open{display:block;}
+.seq-lbl{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mustard);margin:14px 0 10px;}
+.stories-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;}
+
+.sf{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;position:relative;}
+.sf-num{font-family:'Bebas Neue',sans-serif;font-size:24px;color:rgba(255,255,255,.06);position:absolute;top:6px;right:8px;line-height:1;pointer-events:none;}
+.sf-hd{padding:9px 11px 8px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.sf-type{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:4px;}
+.sf-video{background:rgba(212,160,23,.15);color:var(--mustard);}
+.sf-enquete{background:rgba(74,143,193,.15);color:var(--sky);}
+.sf-caixinha{background:rgba(139,111,193,.15);color:var(--purple);}
+.sf-reacao{background:rgba(192,80,74,.15);color:#E07A75;}
+.sf-link{background:rgba(46,139,87,.15);color:var(--green);}
+.sf-pov{background:rgba(192,80,74,.15);color:#E07A75;}
+.sf-bastidor{background:rgba(42,138,138,.15);color:var(--teal);}
+.sf-foto{background:rgba(74,143,193,.12);color:#7BBCE0;}
+.sf-fmt{font-size:9px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;padding:2px 5px;border-radius:3px;background:rgba(255,255,255,.07);color:var(--gray-light);}
+.sf-bd{padding:clamp(9px,2vw,13px);}
+.sf-title{font-size:clamp(11px,2.2vw,12px);font-weight:600;margin-bottom:9px;line-height:1.4;}
+.sf-s{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.05);}
+.sf-s:last-of-type{border-bottom:none;margin-bottom:4px;}
+.sf-sl{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);margin-bottom:3px;}
+.sf-headline{font-size:clamp(10px,2vw,12px);font-weight:500;color:var(--mustard-light);font-style:italic;line-height:1.5;}
+.sf-leg{font-size:10px;color:rgba(240,186,42,.6);margin-top:2px;line-height:1.4;}
+.sf-vis{font-size:clamp(10px,1.8vw,11px);color:var(--teal);line-height:1.65;}
+.sf-fala{font-size:clamp(10px,1.8vw,11px);color:var(--gray);line-height:1.65;border-left:2px solid rgba(212,160,23,.3);padding-left:7px;font-style:italic;}
+.sf-eng{font-size:clamp(10px,1.8vw,11px);color:var(--purple);line-height:1.5;font-weight:500;}
+.sf-cta{margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.06);font-size:clamp(9px,1.8vw,10px);color:var(--green);font-weight:600;letter-spacing:.03em;}
+.sf-cta::before{content:'↗ CTA: ';}
+
+.sf-interact-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:4px;font-size:9px;font-weight:600;letter-spacing:.06em;margin-top:3px;}
+.ib-enquete{background:rgba(74,143,193,.15);color:var(--sky);}
+.ib-caixinha{background:rgba(139,111,193,.15);color:var(--purple);}
+.ib-reacao{background:rgba(192,80,74,.15);color:#E07A75;}
+.ib-link{background:rgba(46,139,87,.15);color:var(--green);}
+
+@media(max-width:1024px){
+  .pillars-grid{grid-template-columns:repeat(2,1fr);}
+  .strat-grid{grid-template-columns:repeat(2,1fr);}
+  .quadros-grid{grid-template-columns:repeat(2,1fr);}
+  .cards-grid{grid-template-columns:repeat(3,1fr);}
+}
+@media(max-width:768px){
+  .pillars-grid{grid-template-columns:1fr;}
+  .narrative-flow{grid-template-columns:1fr;}
+  .nf-block:not(:last-child){border-right:none;border-bottom:1px solid rgba(255,255,255,.08);}
+  .voice-grid{grid-template-columns:1fr;}
+  .cards-grid{grid-template-columns:repeat(2,1fr);}
+  .estru-grid{grid-template-columns:1fr;}
+  .stories-row{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .strat-grid{grid-template-columns:1fr;}
+  .cards-grid{grid-template-columns:1fr;}
+  .week-hd{gap:10px;}
+  .week-num{font-size:44px;min-width:50px;}
+}
+@media(max-width:480px){
+  .quadros-grid{grid-template-columns:1fr;}
+  .day-obj{display:none;}
+  .hd-meta{gap:8px 16px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-eye">Estratégia de Conteúdo · Dashboard Completo</div>
+  <h1 class="hd-title">Thiago Queiroz<span>O Código da Alta Performance</span></h1>
+  <div class="hd-meta">
+    <div class="hd-item"><span class="hd-label">Vídeos Feed</span><span class="hd-val">20 vídeos/mês</span></div>
+    <div class="hd-item"><span class="hd-label">Stories</span><span class="hd-val">4–6 por dia · 30 dias</span></div>
+    <div class="hd-item"><span class="hd-label">Frequência</span><span class="hd-val">5 por semana</span></div>
+    <div class="hd-item"><span class="hd-label">Público</span><span class="hd-val">Advogados & Empresários</span></div>
+    <div class="hd-item"><span class="hd-label">Produto</span><span class="hd-val">Programa CEO · Alta Performance</span></div>
+  </div>
+</header>
+
+<nav class="main-tabs">
+  <button class="mtab active" onclick="openMain('pilares',this)">Pilares</button>
+  <button class="mtab" onclick="openMain('estrategia',this)">Estratégia</button>
+  <button class="mtab" onclick="openMain('feed',this)">Calendário Feed</button>
+  <button class="mtab" onclick="openMain('stories',this)">Calendário Stories</button>
+</nav>
+
+<!-- ══ TAB: PILARES ══ -->
+<div id="pilares" class="tab-sec active">
+  <div class="sec-label">Pilares de Conteúdo</div>
+  <div class="sec-title">3 Pilares Estratégicos</div>
+  <div class="sec-desc">Cada conteúdo — seja para o feed ou para os stories — nasce em um dos três pilares. Eles definem o tom, o objetivo e o resultado esperado de cada publicação.</div>
+  <div class="pillars-grid">
+    <div class="pilar-card pc-a">
+      <div class="pilar-tag">Pilar A</div>
+      <div class="pilar-name">Alta Performance</div>
+      <div class="pilar-desc">Mentalidade CEO, gestão e escala para advogados e empresários que querem crescer sem virar reféns do operacional. Thiago como referência máxima de autoridade.</div>
+      <div class="pilar-tags"><span class="ptag">Autoridade</span><span class="ptag">Storytelling</span><span class="ptag">Conversão</span><span class="ptag">Salvamentos</span></div>
+    </div>
+    <div class="pilar-card pc-b">
+      <div class="pilar-tag">Pilar B</div>
+      <div class="pilar-name">CEO do Escritório</div>
+      <div class="pilar-desc">Gestão, precificação estratégica, delegação e processos internos — o que separa o advogado tarefeiro do dono do negócio. Conteúdo educativo e prático.</div>
+      <div class="pilar-tags"><span class="ptag">Educativo</span><span class="ptag">Prático</span><span class="ptag">Comentários</span><span class="ptag">Leads</span></div>
+    </div>
+    <div class="pilar-card pc-c">
+      <div class="pilar-tag">Pilar C</div>
+      <div class="pilar-name">Queiroz Associados</div>
+      <div class="pilar-desc">Bastidores, cases e cultura do escritório. Collab estratégica — de 2 a 3 vídeos por mês, integrada ao universo da alta performance.</div>
+      <div class="pilar-tags"><span class="ptag">Bastidores</span><span class="ptag">Collab</span><span class="ptag">Prova social</span><span class="ptag">Atração</span></div>
+    </div>
+  </div>
+
+  <div class="sec-label" style="margin-top:36px;">Pilares nos Stories</div>
+  <div class="strat-grid">
+    <div class="strat-card sc-g"><div class="sc-ico">⚖️</div><div class="sc-lbl">Pilar A</div><div class="sc-nm">AUTORIDADE JURÍDICA</div><div class="sc-ds">Educativo e posicionamento. Thiago como o advogado mais estratégico do Paraná.</div></div>
+    <div class="strat-card sc-b"><div class="sc-ico">🏢</div><div class="sc-lbl">Pilar B</div><div class="sc-nm">CEO DO ESCRITÓRIO</div><div class="sc-ds">Bastidores reais de gestão, decisões, equipe e cultura. Thiago como empresário.</div></div>
+    <div class="strat-card sc-p"><div class="sc-ico">🎯</div><div class="sc-lbl">Pilar C</div><div class="sc-nm">ENGAJAMENTO & CONEXÃO</div><div class="sc-ds">Caixinhas, enquetes, POVs. Humaniza e explode o alcance orgânico.</div></div>
+    <div class="strat-card sc-r"><div class="sc-ico">💼</div><div class="sc-lbl">Pilar D</div><div class="sc-nm">EMPRESÁRIO & PATRIMÔNIO</div><div class="sc-ds">Proteção patrimonial, decisões financeiras. Alta taxa de compartilhamento.</div></div>
+    <div class="strat-card sc-gr"><div class="sc-ico">🚀</div><div class="sc-lbl">Pilar E</div><div class="sc-nm">CEO & ALTA PERFORMANCE</div><div class="sc-ds">Stories que conduzem ao Programa CEO. Rotina, resultados e transformação de identidade.</div></div>
+    <div class="strat-card sc-t"><div class="sc-ico">🌾</div><div class="sc-lbl">Pilar F</div><div class="sc-nm">POV & STORYTELLING</div><div class="sc-ds">Formatos POV e narrativas imersivas. Viral, compartilhável, gera identidade.</div></div>
+  </div>
+</div>
+
+<!-- ══ TAB: ESTRATÉGIA ══ -->
+<div id="estrategia" class="tab-sec">
+  <div class="sec-label">Visão Geral</div>
+  <div class="sec-title">Estratégia dos Stories</div>
+  <div class="sec-desc">Os Stories funcionam como vitrine de autoridade em tempo real. Cada sequência diária é desenhada para construir reputação, gerar engajamento orgânico e conduzir o seguidor do estado de curiosidade até a decisão de entrar em contato — ou se inscrever no Programa CEO & Alta Performance.</div>
+
+  <div class="sec-label">Estrutura de Narrativa Diária</div>
+  <div class="narrative-flow">
+    <div class="nf-block">
+      <div class="nf-tag at">Início · Atenção</div>
+      <div class="nf-title">GANCHO</div>
+      <div class="nf-text">Story 1 e 2 têm uma única missão: fazer o dedo parar. Use uma afirmação polêmica, dado surpreendente ou pergunta que crie lacuna de informação.</div>
+      <div class="nf-els"><span class="nf-el">📹 Vídeo câmera direta</span><span class="nf-el">📝 Frase de impacto</span><span class="nf-el">👁️ POV</span></div>
+    </div>
+    <div class="nf-block">
+      <div class="nf-tag de">Meio · Desejo</div>
+      <div class="nf-title">DESENVOLVIMENTO</div>
+      <div class="nf-text">Stories 3 a 5 entregam valor real, geram identificação e criam aspiração. Alternam entre educativo, bastidor e interativo. É aqui que o algoritmo explode.</div>
+      <div class="nf-els"><span class="nf-el">⚙️ Enquete</span><span class="nf-el">⚙️ Caixinha</span><span class="nf-el">⚙️ Barra Reação</span><span class="nf-el">📹 Educativo</span></div>
+    </div>
+    <div class="nf-block">
+      <div class="nf-tag ac">Final · Ação</div>
+      <div class="nf-title">CTA</div>
+      <div class="nf-text">Último story fecha com uma chamada clara, única e contextualizada. Nunca genérica. O CTA muda conforme o objetivo do dia.</div>
+      <div class="nf-els"><span class="nf-el">🔗 Link Programa CEO</span><span class="nf-el">💬 DM palavra-chave</span><span class="nf-el">🔖 Salvar</span><span class="nf-el">📤 Compartilhar</span></div>
+    </div>
+  </div>
+
+  <div class="sec-label">Quadros Fixos Semanais</div>
+  <div class="sec-desc">Quadros fixos criam hábito no seguidor — ele aprende a esperar, o que aumenta retenção e alcance.</div>
+  <div class="quadros-grid">
+    <div class="qcard"><div class="qcard-ico">⚡</div><div class="qcard-nm">ENERGÉTICO COM DÚVIDA</div><div class="qcard-fr">Toda Segunda</div><div class="qcard-ds">Thiago responde 1 dúvida jurídica com energético em mãos. Tom consultivo e informal. 📹 Vídeo</div></div>
+    <div class="qcard"><div class="qcard-ico">📊</div><div class="qcard-nm">BASTIDORES REAIS</div><div class="qcard-fr">Toda Quarta</div><div class="qcard-ds">Câmera no escritório, reunião, equipe. Dia a dia de CEO da advocacia. 🎥 B-roll + Vídeo</div></div>
+    <div class="qcard"><div class="qcard-ico">🎙️</div><div class="qcard-nm">CAIXINHA ABERTA</div><div class="qcard-fr">Toda Quinta</div><div class="qcard-ds">Thiago abre caixinha com tema guiado e responde nos stories. ⚙️ Caixinha + 📹 Respostas</div></div>
+    <div class="qcard"><div class="qcard-ico">📚</div><div class="qcard-nm">LIÇÃO DA SEMANA</div><div class="qcard-fr">Toda Sexta</div><div class="qcard-ds">1 aprendizado real da semana. Autêntico e compartilhável. 📹 Vídeo casual</div></div>
+    <div class="qcard"><div class="qcard-ico">👁️</div><div class="qcard-nm">POV DA SEMANA</div><div class="qcard-fr">Toda Terça</div><div class="qcard-ds">Formato POV imersivo entre "CEO" e "Advogado do Agro". 🎥 B-roll + Narração</div></div>
+    <div class="qcard"><div class="qcard-ico">🏆</div><div class="qcard-nm">RESULTADO DE ALUNO</div><div class="qcard-fr">Quinzenal</div><div class="qcard-ds">Bastidor do Programa CEO com resultado real. 📹 Vídeo institucional</div></div>
+    <div class="qcard"><div class="qcard-ico">🔥</div><div class="qcard-nm">PROVOCAÇÃO DE DOMINGO</div><div class="qcard-fr">Todo Domingo</div><div class="qcard-ds">1 reflexão impactante + enquete no final. 📹 Vídeo íntimo + ⚙️ Enquete</div></div>
+    <div class="qcard"><div class="qcard-ico">📌</div><div class="qcard-nm">DESTAQUE DA SEMANA</div><div class="qcard-fr">Todo Sábado</div><div class="qcard-ds">Sequência especial para Destaque do perfil. 📹 Vídeo alta qualidade + 🔗 Link</div></div>
+  </div>
+
+  <div class="sec-label">Tom de Voz</div>
+  <div class="voice-grid">
+    <div class="vcard"><div class="vcard-lbl">Como Thiago Fala</div><ul class="vlist"><li>Direto ao ponto — sem enrolação</li><li>Consultivo sem ser arrogante</li><li>Confiante como CEO, não como professor</li><li>Usa dados reais e exemplos próprios</li><li>Faz afirmações fortes que geram debate</li><li>Termina com frase que fica na cabeça</li></ul></div>
+    <div class="vcard"><div class="vcard-lbl">Palavras que Thiago Usa</div><ul class="vlist"><li>"Alta performance", "resultado", "sistema"</li><li>"Escritório que escala", "advogado empresário"</li><li>"Patrimônio protegido", "inteligência jurídica"</li><li>"O que ninguém te conta", "bastidor real"</li><li>"7 dígitos", "Programa CEO", "elite jurídica"</li><li>"Isso vai te custar caro se você não souber"</li></ul></div>
+    <div class="vcard"><div class="vcard-lbl">O que Thiago NUNCA Faz</div><ul class="vlist"><li>Não pede desculpa por ter opinião forte</li><li>Não usa linguagem jurídica sem necessidade</li><li>Não faz conteúdo genérico de iniciantes</li><li>Não dá CTA sem contexto</li><li>Não aparece inseguro na câmera</li></ul></div>
+    <div class="vcard"><div class="vcard-lbl">Legendas Impactantes — Modelos</div><ul class="vlist"><li>"O banco te emprestou. O sistema te cobrou."</li><li>"Advocacia que não escala não é negócio."</li><li>"Seu maior ativo não está no banco. Está aqui."</li><li>"Isso acontece toda semana na sala do CEO."</li><li>"Se você não sabe disso, alguém está lucrando com isso."</li></ul></div>
+  </div>
+</div>
+
+<!-- ══ TAB: FEED ══ -->
+<div id="feed" class="tab-sec">
+  <div class="sec-label">Calendário Mensal</div>
+  <div class="sec-title">20 Vídeos para o Feed</div>
+  <div class="sec-desc">5 vídeos por semana, de segunda a sexta. Clique em qualquer card para ver o roteiro completo.</div>
+  <div class="feed-legend">
+    <div class="leg-it"><span class="leg-dot" style="background:var(--mustard)"></span>Pilar A — Alta Performance</div>
+    <div class="leg-it"><span class="leg-dot" style="background:var(--sky)"></span>Pilar B — CEO do Escritório</div>
+    <div class="leg-it"><span class="leg-dot" style="background:var(--purple)"></span>Pilar C — Queiroz Associados</div>
+  </div>
+  <div id="feed-calendar"></div>
+</div>
+
+<!-- ══ TAB: STORIES ══ -->
+<div id="stories" class="tab-sec">
+  <div class="sec-label">Calendário Stories</div>
+  <div class="sec-title">30 Dias de Stories</div>
+  <div class="sec-desc">4–6 stories por dia com formato, tipo de mídia, interação e CTA definidos. Cada story indica se é 📹 Vídeo, 📸 Foto, ⚙️ Enquete, ⚙️ Caixinha, ⚙️ Barra de Reação ou 🔗 CTA.</div>
+
+  <div class="sub-tabs">
+    <button class="stab active" onclick="openSub('semanal',this)">Visão Semanal</button>
+    <button class="stab" onclick="openSub('diario',this)">Roteiro 30 Dias</button>
+  </div>
+
+  <div id="semanal" class="sub-sec active">
+    <div class="leg-bar">
+      <div class="lb-it"><div class="lb-dot" style="background:var(--mustard)"></div><span class="lb-lbl">Autoridade</span></div>
+      <div class="lb-it"><div class="lb-dot" style="background:var(--sky)"></div><span class="lb-lbl">CEO / Bastidores</span></div>
+      <div class="lb-it"><div class="lb-dot" style="background:var(--purple)"></div><span class="lb-lbl">Engajamento</span></div>
+      <div class="lb-it"><div class="lb-dot" style="background:var(--green)"></div><span class="lb-lbl">Programa CEO</span></div>
+      <div class="lb-it"><div class="lb-dot" style="background:var(--red)"></div><span class="lb-lbl">POV</span></div>
+    </div>
+    <div class="week-sel">
+      <button class="wbtn active" onclick="showWeek(1,this)">Semana 1</button>
+      <button class="wbtn" onclick="showWeek(2,this)">Semana 2</button>
+      <button class="wbtn" onclick="showWeek(3,this)">Semana 3</button>
+      <button class="wbtn" onclick="showWeek(4,this)">Semana 4</button>
+    </div>
+    <div id="week-content"></div>
+  </div>
+
+  <div id="diario" class="sub-sec">
+    <div class="leg-bar">
+      <div class="lb-it"><div class="lb-dot" style="background:var(--mustard)"></div><span class="lb-lbl">Autoridade</span></div>
+      <div class="lb-it"><div class="lb-dot" style="background:var(--sky)"></div><span class="lb-lbl">Bastidores</span></div>
+      <div class="lb-it"><div class="lb-dot" style="background:var(--purple)"></div><span class="lb-lbl">Engajamento</span></div>
+      <div class="lb-it"><div class="lb-dot" style="background:var(--green)"></div><span class="lb-lbl">Programa CEO</span></div>
+      <div class="lb-it"><div class="lb-dot" style="background:var(--red)"></div><span class="lb-lbl">POV</span></div>
+    </div>
+    <div class="fmt-bar">
+      <span style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-right:4px;">Formatos:</span>
+      <div class="fmt-it"><div class="fmt-dot"></div>📹 Vídeo/B-roll</div>
+      <div class="fmt-it"><div class="fmt-dot"></div>📸 Foto/Card</div>
+      <div class="fmt-it"><div class="fmt-dot"></div>⚙️ Enquete</div>
+      <div class="fmt-it"><div class="fmt-dot"></div>⚙️ Caixinha</div>
+      <div class="fmt-it"><div class="fmt-dot"></div>⚙️ Barra Reação</div>
+      <div class="fmt-it"><div class="fmt-dot"></div>🔗 CTA Link</div>
+    </div>
+    <div class="day-list" id="day-list-container"></div>
+  </div>
+</div>
+
+<!-- MODAL FEED -->
+<div class="modal-ov" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-hd">
+      <div class="modal-top">
+        <div id="modal-pill" class="pill"></div>
+        <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-title" id="modal-title"></div>
+    </div>
+    <div class="modal-bd">
+      <div class="modal-sec"><div class="modal-sec-lbl">Ideia do conteúdo</div><div class="modal-text" id="modal-idea"></div></div>
+      <div class="modal-sec"><div class="modal-sec-lbl">Gancho (primeiros 3 segundos)</div><div class="gancho-box" id="modal-gancho"></div></div>
+      <div class="modal-sec"><div class="modal-sec-lbl">Objetivo</div><div class="obj-badge" id="modal-obj"></div></div>
+      <div class="modal-sec">
+        <div class="modal-sec-lbl">Estrutura do vídeo</div>
+        <div class="estru-grid">
+          <div class="estru-item"><div class="estru-parte">Início</div><div class="estru-text" id="modal-inicio"></div></div>
+          <div class="estru-item"><div class="estru-parte">Meio</div><div class="estru-text" id="modal-meio"></div></div>
+          <div class="estru-item"><div class="estru-parte">Final</div><div class="estru-text" id="modal-final"></div></div>
+        </div>
+      </div>
+      <div class="modal-sec"><div class="modal-sec-lbl">CTA</div><div class="cta-block"><span class="cta-ico">▶</span><span class="cta-text" id="modal-cta"></span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const videos=[
+  {num:'01',pilar:'A',pilarlabel:'Alta Performance',title:'O erro silencioso que trava seu escritório em 6 dígitos',idea:'Thiago explica que a maioria dos advogados confunde estar ocupado com produtivo. Ele operava processos no lugar de gerir pessoas — e isso custou anos de crescimento.',gancho:'"Você trabalha 12h por dia e ainda não escala? Eu sei exatamente por quê."',obj:'Autoridade + salvamentos',inicio:'Gancho forte. Thiago de terno, câmera fixa, pausa dramática.',meio:'Erro nº1: ser o melhor advogado da equipe. Por que isso te prende. Solução: gerir sistema, não causa.',final:'"Quando eu larguei o operacional, meu escritório triplicou."',cta:'"Salva esse vídeo e manda pra aquele sócio que ainda carrega o escritório nas costas."'},
+  {num:'02',pilar:'B',pilarlabel:'CEO do Escritório',title:'Advogado tarefeiro não escala: como saí do operacional',idea:'Storytelling pessoal. Thiago conta como parou de ser o "fazedor" e se tornou o estrategista — com delegação e processos internos bem definidos.',gancho:'"Eu era o melhor advogado do meu escritório. E esse era o problema."',obj:'Conexão + comentários',inicio:'Frase de impacto. Pausa. Câmera fixa.',meio:'O momento em que percebeu que estava preso. O processo de delegação. A virada operacional.',final:'"Hoje eu sou responsável pelo resultado, não pelo processo."',cta:'"Salva se você ainda carrega o escritório sozinho."'},
+  {num:'03',pilar:'A',pilarlabel:'Alta Performance',title:'Disciplina corporal é o combustível da disciplina corporativa',idea:'Thiago filmado treinando cedo com narração conectando rotina física à performance no escritório.',gancho:'Imagem de Thiago treinando às 5h30. "Se você não tem disciplina no corpo, não vai ter no negócio."',obj:'Humanização + conexão emocional',inicio:'B-roll de treino. Voz em off. Ambiente de madrugada.',meio:'Paralelo real: acordar cedo = vantagem competitiva. Foco físico = foco mental.',final:'"O profissional mais forte na sala não é o mais inteligente. É o mais consistente."',cta:'"Que horas você treina? Comenta aqui."'},
+  {num:'04',pilar:'B',pilarlabel:'CEO do Escritório',title:'Por que eu parei de cobrar por hora e comecei a cobrar por estratégia',idea:'Thiago quebra o paradigma da precificação por hora. Explica como a cobrança por valor percebido transformou seus honorários e sua clientela.',gancho:'"Advogado que cobra por hora está vendendo tempo. Eu vendo resultado."',obj:'Polêmica + comentários + autoridade',inicio:'Frase de impacto. Pausa. Câmera fixa no escritório.',meio:'A diferença entre tempo e valor. Como Thiago reprecificou. O cliente certo paga pelo resultado.',final:'"Quando você entende o seu valor, para de competir por preço."',cta:'"Concorda ou discorda? Comenta."'},
+  {num:'05',pilar:'C',pilarlabel:'Queiroz Associados',title:'POV: você é CEO do maior escritório de advocacia do Paraná',idea:'Formato POV viral. Thiago mostra a rotina de CEO — reunião, tomada de decisão, atendimento de alto nível.',gancho:'Texto na tela: "POV: Você é CEO do maior escritório de advocacia do Paraná. 6h da manhã."',obj:'Viralização + autoridade + atração',inicio:'B-roll da rotina matinal: café, agenda, cenas do escritório.',meio:'Reunião de time, ligação estratégica com cliente, análise de operação.',final:'"Isso não aconteceu por acaso. Aconteceu por escolha."',cta:'"Que parte da rotina você quer ver mais? Comenta."'},
+  {num:'06',pilar:'A',pilarlabel:'Alta Performance',title:'3 livros que mudaram meu jogo mais que qualquer Vade Mecum',idea:'Thiago mostra os 3 livros de gestão e mentalidade que mais impactaram sua trajetória.',gancho:'"Os livros que mais me ensinaram sobre advocacia não têm nada a ver com direito."',obj:'Salvamentos + autoridade intelectual',inicio:'Thiago segurando os livros. Visual de bastidores.',meio:'Livro 1: gestão de pessoas. Livro 2: mentalidade. Livro 3: vendas/precificação.',final:'"O melhor investimento ainda é em você mesmo."',cta:'"Qual livro mudou sua cabeça? Comenta aqui."'},
+  {num:'07',pilar:'B',pilarlabel:'CEO do Escritório',title:'Gestão de processos vs. gestão de pessoas: onde está o gargalo',idea:'Conteúdo educativo e prático. Thiago distingue os dois tipos de gestão e mostra qual é o real limitador do crescimento.',gancho:'"Você pode ter o melhor sistema do mundo. Se a sua equipe não entender, não vai funcionar."',obj:'Educativo + salvamentos + leads',inicio:'Câmera direta. Tom consultivo e assertivo.',meio:'O que é gerir processos. O que é gerir pessoas. O erro que a maioria comete.',final:'"A escala vem quando você resolve o problema humano, não o técnico."',cta:'"Salva esse vídeo. Ele resolve um problema que você provavelmente tem hoje."'},
+  {num:'08',pilar:'A',pilarlabel:'Alta Performance',title:'Networking de elite: você é a média das 5 pessoas com quem convive',idea:'Bastidores de um evento ou reunião de alto nível. Thiago fala sobre como as conexões certas moldam o resultado profissional.',gancho:'"As pessoas com quem você almoça definem quanto você vai faturar."',obj:'Aspiração + comentários + conexão',inicio:'B-roll de evento ou reunião exclusiva. Tom reflexivo.',meio:'Como Thiago escolhe suas conexões. O impacto das conversas certas.',final:'"Ambiente certo, resultado certo."',cta:'"Com quem você precisa estar conversando que ainda não está? Comenta."'},
+  {num:'09',pilar:'B',pilarlabel:'CEO do Escritório',title:'Como montar um time jurídico de alta performance sem depender de você',idea:'Thiago explica seu método de recrutamento, treinamento e cultura de equipe.',gancho:'"Se o seu escritório para quando você tira férias, você não tem um escritório. Você tem um emprego."',obj:'Leads + engajamento + autoridade',inicio:'Frase de impacto. Câmera fixa. Thiago confiante.',meio:'3 pilares: perfil de contratação, processo de onboarding, cultura de autonomia.',final:'"Um time de alta performance não é sorte. É resultado de método."',cta:'"Comenta EQUIPE se você quer um guia completo sobre isso."'},
+  {num:'10',pilar:'C',pilarlabel:'Queiroz Associados',title:'Bastidores: um dia real no Queiroz Associados',idea:'Day-in-the-life do escritório. Câmera acompanha a equipe, reuniões, o ambiente de alta performance.',gancho:'"Você nunca viu por dentro o escritório de advocacia mais ambicioso do Paraná. Até hoje."',obj:'Prova social + humanização + atração',inicio:'Abertura com drone ou câmera acompanhando a entrada.',meio:'Cenas reais: reunião de time, Thiago em call com cliente, cultura do ambiente.',final:'"Isso é o que acontece quando você trabalha por propósito."',cta:'"Manda esse vídeo para alguém que precisa ver como é uma cultura de alta performance."'},
+  {num:'11',pilar:'A',pilarlabel:'Alta Performance',title:'O que eu diria ao Thiago de 10 anos atrás',idea:'Storytelling emocional de carreira. Thiago revisita os erros e aprendizados que definiram sua trajetória.',gancho:'"Se eu pudesse mandar uma mensagem para mim mesmo com 25 anos, seria essa."',obj:'Conexão emocional + compartilhamentos',inicio:'Câmera intimista. Tom reflexivo.',meio:'3 conselhos reais: networking cedo, precificação, posicionamento.',final:'"O caminho foi longo. Mas valeu cada erro."',cta:'"Qual conselho você daria pra você mesmo de 10 anos atrás? Comenta."'},
+  {num:'12',pilar:'B',pilarlabel:'CEO do Escritório',title:'O cliente que eu demiti e o que isso me ensinou sobre valor',idea:'Caso real de Thiago recusando um cliente de baixo alinhamento. Opinião forte que gera debate.',gancho:'"Tem clientes que você precisa demitir. E esse foi o melhor negócio que fiz em 2023."',obj:'Comentários + polêmica + autoridade',inicio:'Gancho direto. Pausa. Câmera fixa.',meio:'O perfil do cliente. O conflito de valores. A decisão. O resultado.',final:'"Quando você define para quem não quer trabalhar, fica claro para quem quer."',cta:'"Você já demitiu um cliente? Comenta a história."'},
+  {num:'13',pilar:'A',pilarlabel:'Alta Performance',title:'Caixinha: o que ninguém te conta sobre alta performance na advocacia',idea:'Formato caixinha. Thiago responde 4-5 perguntas reais do público sobre escala, mentalidade e carreira.',gancho:'"Vocês me mandaram perguntas sobre alta performance. Vou responder sem rodeio."',obj:'Engajamento + alcance orgânico',inicio:'Tela de caixinha + câmera respondendo em ritmo rápido.',meio:'Cada pergunta respondida em 10-15 segundos. Tom direto.',final:'"Sua pergunta não foi respondida? Manda nos comentários."',cta:'"Deixa sua pergunta pra próxima caixinha."'},
+  {num:'14',pilar:'B',pilarlabel:'CEO do Escritório',title:'Advogado de 7 dígitos não vende horas: o modelo que ninguém te ensina na faculdade',idea:'Thiago desmonta a lógica do modelo por hora e apresenta os modelos que realmente escalam.',gancho:'"A faculdade te ensinou a ser bom advogado. Não te ensinou a ser um advogado rico."',obj:'Autoridade + viralização + comentários',inicio:'Frase polêmica de impacto. Câmera fixa. Thiago de terno.',meio:'3 modelos alternativos: retainer, êxito estruturado, valor por resultado.',final:'"O modelo que você usa determina o teto que você vai atingir."',cta:'"Salva esse vídeo. Isso não está em nenhum curso de direito."'},
+  {num:'15',pilar:'A',pilarlabel:'Alta Performance',title:'Minha rotina de alta performance: 5h30 às 22h — o que realmente acontece',idea:'Rotina completa e real de Thiago. Sem glamour vazio — com os detalhes que fazem diferença.',gancho:'"Todo mundo fala em rotina matinal. Mas o que acontece depois das 9h é o que separa quem escala."',obj:'Humanização + atração + salvamentos',inicio:'B-roll da manhã. Narração em off. Câmera naturalista.',meio:'Blocos de tempo reais: manhã (energia), tarde (estratégia), noite (revisão).',final:'"Alta performance não é fazer mais. É fazer o certo na hora certa."',cta:'"Me conta: qual parte da sua rotina você mais quer melhorar?"'},
+  {num:'16',pilar:'B',pilarlabel:'CEO do Escritório',title:'Os 3 sistemas que todo escritório de 7 dígitos tem (e o seu provavelmente não)',idea:'Lista prática e salvável. Thiago revela os 3 sistemas operacionais que separam escritórios medianos dos que escalam.',gancho:'"Se você não tem esses 3 sistemas, você tem um escritório que depende de você estar presente."',obj:'Salvamentos + geração de leads',inicio:'Gancho de urgência. Tom consultivo e direto.',meio:'Sistema 1: captação. Sistema 2: gestão de equipe. Sistema 3: financeiro.',final:'"Com esses 3 sistemas, o escritório funciona com ou sem você."',cta:'"Comenta SISTEMA que eu te mando um guia gratuito de implementação."'},
+  {num:'17',pilar:'A',pilarlabel:'Alta Performance',title:'Por que empresários de alto nível não contratam o advogado mais barato',idea:'Thiago fala diretamente para o público empresarial sobre critério de escolha de assessoria jurídica.',gancho:'"O empresário de verdade não procura o advogado mais barato. Ele procura o mais estratégico."',obj:'Autoridade + conversão direta',inicio:'Tom de CEO falando com outros CEOs. Câmera estável.',meio:'O custo real de uma assessoria errada. O que o empresário valoriza.',final:'"Advocacia estratégica não é custo. É o que protege o seu patrimônio enquanto você cresce."',cta:'"Se você é esse tipo de empresário, me chama no direct."'},
+  {num:'18',pilar:'C',pilarlabel:'Queiroz Associados',title:'Antes e depois: como um empresário do Paraná transformou sua empresa',idea:'Caso real anonimizado com arco narrativo completo. Alto potencial de conversão.',gancho:'"Em 2020 eu perdia dinheiro sem saber por quê. Em 2026 meu patrimônio está protegido e crescendo."',obj:'Prova social + conversão',inicio:'Dados de impacto na tela. Tom narrativo.',meio:'O cenário antes. A decisão de agir. As ações implementadas. O resultado.',final:'"Esse caso se repete. A diferença é quem decide agir antes de precisar."',cta:'"Segue para entender como mudar seu negócio."'},
+  {num:'19',pilar:'A',pilarlabel:'Alta Performance',title:'A virada que me fez sair de advogado para empresário: 3 decisões que mudaram tudo',idea:'Storytelling de virada de identidade. As 3 decisões concretas que mudaram o mindset de Thiago.',gancho:'"Tem um dia em que você para de ser advogado e começa a ser empresário. Eu lembro exatamente do meu."',obj:'Conexão emocional + compartilhamentos + conversão',inicio:'Câmera intimista. Tom reflexivo e direto.',meio:'Decisão 1: parar de vender horas. Decisão 2: montar equipe antes. Decisão 3: investir em posicionamento.',final:'"Advogado executa. Empresário decide."',cta:'"Qual dessas 3 decisões você ainda não tomou? Comenta aqui."'},
+  {num:'20',pilar:'B',pilarlabel:'CEO do Escritório',title:'O que separa o advogado de 15k por mês do de 150k — não é o que você pensa',idea:'Fechamento de mês com alto potencial viral. Thiago destrói o mito de que a diferença é técnica.',gancho:'"Ambos se formaram na mesma faculdade. Trabalham as mesmas horas. A diferença é essa aqui."',obj:'Viralização + conversão final do mês',inicio:'Gancho de comparação chocante. Pausa longa antes de revelar.',meio:'Não é especialidade. Não é esforço. É posicionamento, precificação e clientela intencional.',final:'"Você não precisa trabalhar mais. Precisa trabalhar para as pessoas certas."',cta:'"Salva esse vídeo e manda pra um colega advogado preso nessa armadilha."'},
+];
+
+const feedWeeks=[
+  {num:'01',title:'Semana 1 — Posicionamento & Autoridade',sub:'Arrancar o mês com identidade forte e gancho de impacto',vids:[0,1,2,3,4]},
+  {num:'02',title:'Semana 2 — Gestão, Mentalidade & Prova Social',sub:'Aprofundar a narrativa de dono e escalar o engajamento',vids:[5,6,7,8,9]},
+  {num:'03',title:'Semana 3 — Storytelling & Opinião Forte',sub:'Semana de máximo engajamento e viralização',vids:[10,11,12,13,14]},
+  {num:'04',title:'Semana 4 — Conversão & Fechamento de Mês',sub:'Fechar o ciclo com autoridade máxima e CTA de conversão',vids:[15,16,17,18,19]},
+];
+const days=['Segunda','Terça','Quarta','Quinta','Sexta'];
+
+const weeks={
+  1:{theme:'Semana 1 — Quem Sou Eu & Apresentação',desc:'Objetivo: Apresentar Thiago como CEO, advogado e referência em alta performance. Construir autoridade de identidade desde o primeiro story.',days:[
+    {day:'SEG',num:1,stories:[
+      {pilar:'p-aut',title:'Quem sou eu e como me tornei advogado',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Câmera direta ~40s',inter:''},
+      {pilar:'p-aut',title:'"Eu não estudei pra ser mais um."',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Texto de impacto na tela',inter:''},
+      {pilar:'p-eng',title:'Enquete: você conhecia o Thiago antes?',fmt:'fmt-poll',fmtLabel:'⚙️ Enquete',type:'Enquete',inter:'⚙️ Enquete interativa'},
+      {pilar:'p-hum',title:'Escritório hoje vs. início de carreira',fmt:'fmt-photo',fmtLabel:'📸 Foto',type:'Foto comparativa',inter:''},
+    ]},
+    {day:'TER',num:2,stories:[
+      {pilar:'p-pov',title:'POV: Você é CEO do maior escritório do Paraná',fmt:'fmt-pov',fmtLabel:'👁️ POV',type:'Vídeo 1ª pessoa ~30s',inter:''},
+      {pilar:'p-pov',title:'B-roll do escritório em câmera lenta',fmt:'fmt-behind',fmtLabel:'🎥 B-roll',type:'Vídeo B-roll',inter:''},
+      {pilar:'p-eng',title:'"Isso é o que você quer construir?"',fmt:'fmt-react',fmtLabel:'⚙️ Reação',type:'Barra de Reação',inter:'⚙️ Barra de Reação'},
+    ]},
+    {day:'QUA',num:3,stories:[
+      {pilar:'p-hum',title:'Bastidores: o que acontece na sala do CEO',fmt:'fmt-behind',fmtLabel:'🎥 Bastidor',type:'Vídeo bastidor',inter:''},
+      {pilar:'p-aut',title:'"Reunião de 8h que vale 1 mês de audiência."',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Texto de impacto',inter:''},
+      {pilar:'p-eng',title:'Caixinha: o que você quer saber da minha trajetória?',fmt:'fmt-box',fmtLabel:'⚙️ Caixinha',type:'Caixinha de Perguntas',inter:'⚙️ Caixinha aberta'},
+    ]},
+    {day:'QUI',num:4,stories:[
+      {pilar:'p-aut',title:'Respondendo caixinha: trajetória e decisões',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Câmera direta resposta',inter:''},
+      {pilar:'p-aut',title:'Respondendo caixinha: como cheguei aqui',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Câmera direta resposta',inter:''},
+      {pilar:'p-eng',title:'"Manda mais perguntas — respondo amanhã"',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'CTA engajamento',inter:''},
+    ]},
+    {day:'SEX',num:5,stories:[
+      {pilar:'p-aut',title:'Conselho para quem saiu da faculdade',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Tom mentor ~50s',inter:'⚙️ Barra de Reação'},
+      {pilar:'p-aut',title:'"A faculdade me ensinou Direito. A lida, negócio."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'Texto de impacto',inter:''},
+      {pilar:'p-con',title:'Link do Programa CEO',fmt:'fmt-cta',fmtLabel:'🔗 CTA',type:'CTA com link',inter:'🔗 Sticker de Link'},
+    ]},
+    {day:'SAB',num:6,stories:[
+      {pilar:'p-aut',title:'Destaque: Quem é Thiago Queiroz?',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo institucional',inter:''},
+      {pilar:'p-aut',title:'Formação, cases, conquistas',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo para Destaque',inter:''},
+      {pilar:'p-con',title:'Programa CEO: o que é, para quem é',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo para Destaque',inter:''},
+    ]},
+    {day:'DOM',num:7,stories:[
+      {pilar:'p-aut',title:'"Construir patrimônio exige muito. Os filhos precisam entender."',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Vídeo reflexivo',inter:''},
+      {pilar:'p-eng',title:'Enquete: você já teve essa conversa com sua família?',fmt:'fmt-poll',fmtLabel:'⚙️ Enquete',type:'Enquete',inter:'⚙️ Enquete interativa'},
+    ]},
+  ]},
+  2:{theme:'Semana 2 — CEO em Ação & Bastidores',desc:'Objetivo: Mostrar o dia a dia do escritório e de Thiago como gestor. Gerar aspiração, prova social e desejo de pertencer ao universo de alta performance.',days:[
+    {day:'SEG',num:8,stories:[
+      {pilar:'p-aut',title:'⚡ Energético com Dúvida: gestão de pessoas vs. processos',fmt:'fmt-video',fmtLabel:'⚡ Vídeo Fixo',type:'Quadro fixo ~40s',inter:'⚙️ Enquete'},
+      {pilar:'p-aut',title:'"Quando você resolve o humano, você escala."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'Texto de impacto',inter:''},
+      {pilar:'p-eng',title:'Enquete: você gere mais pessoas ou processos?',fmt:'fmt-poll',fmtLabel:'⚙️ Enquete',type:'Enquete',inter:'⚙️ Enquete interativa'},
+    ]},
+    {day:'TER',num:9,stories:[
+      {pilar:'p-pov',title:'POV: Advogado do Agro — visita à fazenda',fmt:'fmt-pov',fmtLabel:'👁️ POV',type:'Vídeo POV imersivo ~30s',inter:''},
+      {pilar:'p-pov',title:'B-roll: campo, cliente, contrato assinado',fmt:'fmt-behind',fmtLabel:'🎥 B-roll',type:'Vídeo B-roll rural',inter:''},
+      {pilar:'p-eng',title:'"Você toparia esse estilo de trabalho?"',fmt:'fmt-react',fmtLabel:'⚙️ Reação',type:'Barra de Reação',inter:'⚙️ Barra de Reação'},
+    ]},
+    {day:'QUA',num:10,stories:[
+      {pilar:'p-hum',title:'Bastidores: reunião estratégica com equipe',fmt:'fmt-behind',fmtLabel:'🎥 Bastidor',type:'Vídeo bastidor real',inter:''},
+      {pilar:'p-hum',title:'B-roll: equipe, quadros, cultura',fmt:'fmt-behind',fmtLabel:'🎥 B-roll',type:'Vídeo B-roll',inter:''},
+      {pilar:'p-eng',title:'Caixinha: o que quer saber sobre gestão?',fmt:'fmt-box',fmtLabel:'⚙️ Caixinha',type:'Caixinha de Perguntas',inter:'⚙️ Caixinha aberta'},
+    ]},
+    {day:'QUI',num:11,stories:[
+      {pilar:'p-aut',title:'O erro que impede 7 dígitos',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Câmera direta educativo',inter:'⚙️ Enquete'},
+      {pilar:'p-aut',title:'"Não é falta de cliente. É falta de sistema."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'Texto de impacto',inter:''},
+      {pilar:'p-eng',title:'"Comenta SISTEMA para o guia gratuito"',fmt:'fmt-cta',fmtLabel:'🔗 CTA',type:'CTA DM',inter:'💬 Palavra-chave DM'},
+    ]},
+    {day:'SEX',num:12,stories:[
+      {pilar:'p-aut',title:'3 livros que mudaram meu jogo',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Câmera com livros ~45s',inter:'⚙️ Enquete'},
+      {pilar:'p-aut',title:'Cada livro com aprendizado aplicado',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Vídeo consultivo',inter:''},
+      {pilar:'p-con',title:'Lição da semana + link do Programa CEO',fmt:'fmt-cta',fmtLabel:'🔗 CTA',type:'CTA com link',inter:'🔗 Sticker de Link'},
+    ]},
+    {day:'SAB',num:13,stories:[
+      {pilar:'p-con',title:'Bastidores do Programa CEO — por dentro',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo para Destaque',inter:''},
+      {pilar:'p-con',title:'Transformação de um aluno (anonimizado)',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo para Destaque',inter:''},
+      {pilar:'p-con',title:'Como entrar na próxima turma',fmt:'fmt-cta',fmtLabel:'🔗 CTA',type:'CTA para Destaque',inter:'🔗 Sticker de Link'},
+    ]},
+    {day:'DOM',num:14,stories:[
+      {pilar:'p-aut',title:'"Você é a média das 5 pessoas com quem convive."',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Vídeo reflexivo',inter:''},
+      {pilar:'p-eng',title:'Enquete: com quem você mais aprende hoje?',fmt:'fmt-poll',fmtLabel:'⚙️ Enquete',type:'Enquete',inter:'⚙️ Enquete interativa'},
+    ]},
+  ]},
+  3:{theme:'Semana 3 — Patrimônio, Direito & Empresário',desc:'Objetivo: Posicionar Thiago como o advogado estratégico do empresário. Máximo de compartilhamentos.',days:[
+    {day:'SEG',num:15,stories:[
+      {pilar:'p-hum',title:'⚡ Energético: o banco não te conta isso',fmt:'fmt-video',fmtLabel:'⚡ Vídeo Fixo',type:'Quadro fixo ~45s',inter:'⚙️ Enquete'},
+      {pilar:'p-aut',title:'"O que o banco não quer que você saiba."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'Texto de impacto',inter:''},
+      {pilar:'p-eng',title:'Enquete: você já conhecia essas informações?',fmt:'fmt-poll',fmtLabel:'⚙️ Enquete',type:'Enquete',inter:'⚙️ Enquete interativa'},
+    ]},
+    {day:'TER',num:16,stories:[
+      {pilar:'p-aut',title:'Isso pode estar custando seu lucro! (estrutura societária errada)',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Vídeo urgência ~40s',inter:'⚙️ Barra Reação'},
+      {pilar:'p-aut',title:'3 sinais de que sua empresa está exposta',fmt:'fmt-photo',fmtLabel:'📸 Card',type:'Card visual estático',inter:''},
+      {pilar:'p-eng',title:'"Você tem algum desses sinais?"',fmt:'fmt-react',fmtLabel:'⚙️ Reação',type:'Barra de Reação',inter:'⚙️ Barra de Reação'},
+    ]},
+    {day:'QUA',num:17,stories:[
+      {pilar:'p-aut',title:'3 bens que o banco não pode te tomar por lei',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Câmera direta ~50s',inter:'⚙️ Enquete'},
+      {pilar:'p-aut',title:'Cada bem com exemplo real',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Sequência didática',inter:''},
+      {pilar:'p-eng',title:'"Salva esse story."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'CTA save',inter:''},
+    ]},
+    {day:'QUI',num:18,stories:[
+      {pilar:'p-eng',title:'Caixinha: proteção patrimonial',fmt:'fmt-box',fmtLabel:'⚙️ Caixinha',type:'Caixinha Aberta',inter:'⚙️ Caixinha aberta'},
+      {pilar:'p-aut',title:'Respondendo melhores perguntas',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Câmera direta respostas',inter:''},
+      {pilar:'p-eng',title:'"Sua pergunta ficou de fora? Comenta."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'CTA comentários',inter:''},
+    ]},
+    {day:'SEX',num:19,stories:[
+      {pilar:'p-aut',title:'Por que empresários de alto nível não contratam o mais barato',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Vídeo posicionamento ~45s',inter:'⚙️ Barra Reação'},
+      {pilar:'p-aut',title:'"Advocacia estratégica não é custo — é proteção."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'Texto de impacto',inter:''},
+      {pilar:'p-con',title:'"Se você é esse empresário, me chama no direct."',fmt:'fmt-cta',fmtLabel:'🔗 CTA',type:'CTA DM',inter:'💬 Palavra-chave DM'},
+    ]},
+    {day:'SAB',num:20,stories:[
+      {pilar:'p-aut',title:'Destaque: Proteção Patrimonial — os 3 pilares',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo para Destaque',inter:''},
+      {pilar:'p-aut',title:'O que empresários deixam exposto',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo para Destaque',inter:''},
+      {pilar:'p-con',title:'Como a assessoria Queiroz funciona',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo para Destaque',inter:'🔗 Link'},
+    ]},
+    {day:'DOM',num:21,stories:[
+      {pilar:'p-aut',title:'"Construir é uma decisão. Proteger também."',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Vídeo reflexivo',inter:''},
+      {pilar:'p-eng',title:'Enquete: você já tem proteção patrimonial estruturada?',fmt:'fmt-poll',fmtLabel:'⚙️ Enquete',type:'Enquete',inter:'⚙️ Enquete interativa'},
+    ]},
+  ]},
+  4:{theme:'Semana 4 — Alta Performance & Fechamento',desc:'Objetivo: Semana de fechamento com storytelling emocional, resultados e CTA direto para o Programa CEO & Alta Performance.',days:[
+    {day:'SEG',num:22,stories:[
+      {pilar:'p-aut',title:'Rotina real de alta performance',fmt:'fmt-behind',fmtLabel:'🎥 Day-life',type:'B-roll narrado ~35s',inter:'⚙️ Enquete'},
+      {pilar:'p-aut',title:'"Alta performance não é fazer mais. É fazer o certo."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'Texto de impacto',inter:''},
+      {pilar:'p-eng',title:'Enquete: qual parte da rotina ajustar?',fmt:'fmt-poll',fmtLabel:'⚙️ Enquete',type:'Enquete',inter:'⚙️ Enquete interativa'},
+    ]},
+    {day:'TER',num:23,stories:[
+      {pilar:'p-pov',title:'POV: Thiago CEO em dia de decisões',fmt:'fmt-pov',fmtLabel:'👁️ POV',type:'Vídeo POV imersivo ~30s',inter:''},
+      {pilar:'p-pov',title:'Câmera: reunião, ligação, decisão estratégica',fmt:'fmt-behind',fmtLabel:'🎥 B-roll',type:'Vídeo imersivo',inter:''},
+      {pilar:'p-eng',title:'"Você quer esse estilo de vida?"',fmt:'fmt-react',fmtLabel:'⚙️ Reação',type:'Barra de Reação',inter:'⚙️ Barra de Reação'},
+    ]},
+    {day:'QUA',num:24,stories:[
+      {pilar:'p-hum',title:'Bastidores de gravação: setup de conteúdo',fmt:'fmt-behind',fmtLabel:'🎥 Bastidor',type:'Vídeo bastidor setup',inter:''},
+      {pilar:'p-hum',title:'Como Thiago prepara e grava',fmt:'fmt-behind',fmtLabel:'🎥 Behind scenes',type:'Vídeo behind the scenes',inter:''},
+      {pilar:'p-eng',title:'Caixinha: o que você quer nos próximos 30 dias?',fmt:'fmt-box',fmtLabel:'⚙️ Caixinha',type:'Caixinha',inter:'⚙️ Caixinha aberta'},
+    ]},
+    {day:'QUI',num:25,stories:[
+      {pilar:'p-aut',title:'As 3 decisões que me fizeram sair de advogado para empresário',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Câmera íntima ~50s',inter:'⚙️ Enquete'},
+      {pilar:'p-aut',title:'"Advogado executa. Empresário decide."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'Texto de impacto',inter:''},
+      {pilar:'p-eng',title:'"Qual decisão você ainda não tomou? Comenta."',fmt:'fmt-video',fmtLabel:'📝 Texto',type:'CTA comentários',inter:''},
+    ]},
+    {day:'SEX',num:26,stories:[
+      {pilar:'p-con',title:'Bastidores do Programa CEO — sessão real',fmt:'fmt-behind',fmtLabel:'🎥 Bastidor',type:'Vídeo prova social',inter:'⚙️ Barra Reação'},
+      {pilar:'p-con',title:'O que um aluno transformou em 90 dias',fmt:'fmt-video',fmtLabel:'📹 Vídeo',type:'Vídeo resultado',inter:'⚙️ Enquete'},
+      {pilar:'p-con',title:'"As vagas estão abertas. Me chama no direct."',fmt:'fmt-cta',fmtLabel:'🔗 CTA',type:'CTA Programa CEO',inter:'🔗 Sticker de Link'},
+    ]},
+    {day:'SAB',num:27,stories:[
+      {pilar:'p-con',title:'Destaque Final: O Programa CEO',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo institucional ~50s',inter:''},
+      {pilar:'p-con',title:'Perfil do aluno ideal e seleção',fmt:'fmt-video',fmtLabel:'📹 Destaque',type:'Vídeo para Destaque',inter:'⚙️ Enquete'},
+      {pilar:'p-con',title:'CTA: "Me chama com CEO no direct"',fmt:'fmt-cta',fmtLabel:'🔗 CTA',type:'CTA Destaque',inter:'🔗 Sticker de Link'},
+    ]},
+    {day:'DOM',num:28,stories:[
+      {pilar:'p-aut',title:'"O caminho foi longo. Mas valeu cada erro."',fmt:'fmt-video',fmtLabel:'📹 Reflexão',type:'Câmera íntima ~40s',inter:''},
+      {pilar:'p-eng',title:'Barra de reação: você está no caminho certo?',fmt:'fmt-react',fmtLabel:'⚙️ Reação',type:'Barra de Reação',inter:'⚙️ Barra de Reação'},
+    ]},
+  ]},
+};
+
+const days30=[
+  {num:1,weekday:'Segunda-Feira',theme:'Apresentação — Quem é Thiago Queiroz',pilar:'p-aut',objective:'Autoridade + Identidade',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Vídeo',format:'Câmera Direta · ~40s',title:'Quem sou eu e como me tornei advogado',headline:'"Eu não estudei pra ser mais um. Estudei pra ser diferente."',legenda:'Hoje você vai descobrir o que está por trás do maior escritório de advocacia do Paraná.',visual:'Thiago sentado, escritório ao fundo desfocado com logo visível. Ring light. Blazer. Postura ereta, câmera na altura dos olhos.',fala:'"Eu sou o Thiago Queiroz. Advogado, CEO do Queiroz Associados e referência em alta performance jurídica. Mas eu não comecei aqui. Me segue nos próximos stories."',engage:'',cta:'Continua no próximo story ↓'},
+    {num:2,type:'sf-bastidor',typeLabel:'🎥 B-roll',format:'B-roll + Narração Off · ~20s',title:'O Queiroz Associados hoje',headline:'"Não é um escritório. É uma máquina de resultados jurídicos."',legenda:'10 anos. Dezenas de clientes. Estrutura de alto nível.',visual:'Câmera lenta: entrada com logo, sala de reunião, equipe trabalhando. Trilha instrumental suave.',fala:'Narração off: "Isso é o Queiroz Associados. Construído para entregar resultado jurídico de alta performance."',engage:'⚙️ Barra de Reação: "Impressionante?" 🔥',cta:'Desliza pra saber o que acontece por dentro →'},
+    {num:3,type:'sf-enquete',typeLabel:'⚙️ Enquete',format:'📸 Texto Estático + Enquete',title:'Você já sabia quem é Thiago Queiroz?',headline:'"Me conta — você chegou aqui por conta ou foi indicado?"',legenda:'',visual:'Fundo azul (#0B1F3A). Texto em mostarda centralizado. Enquete do Instagram na metade inferior.',fala:'',engage:'⚙️ Enquete: "Já conhecia / Cheguei agora"',cta:'Segue o perfil pra não perder o que vem 🔔'},
+    {num:4,type:'sf-foto',typeLabel:'📸 Foto',format:'📸 Foto Comparativa Estática',title:'Escritório hoje vs. quando tudo começou',headline:'"Da sala alugada ao escritório de alta performance. 10 anos de decisão certa."',legenda:'',visual:'Colagem lado a lado montada no Canva. Fundo azul escuro, moldura em mostarda. Label "Início" e "Hoje".',fala:'',engage:'',cta:'Amanhã: bastidores da sala do CEO. Ativa o sino 🔔'},
+  ]},
+  {num:2,weekday:'Terça-Feira',theme:'POV — CEO do Maior Escritório do Paraná',pilar:'p-pov',objective:'Aspiração + Compartilhamentos',stories:[
+    {num:1,type:'sf-pov',typeLabel:'👁️ POV',format:'🎥 Vídeo POV 1ª Pessoa · ~30s',title:'POV: Você é CEO do maior escritório do Paraná',headline:'"POV: você chegou antes de todo mundo. O dia já está cheio de decisão."',legenda:'',visual:'Câmera em 1ª pessoa percorrendo o escritório. Câmera lenta.',fala:'Narração: "Você acorda 5h30. Revisa 3 contratos antes das 7h. Cada escolha que faz hoje vale mais que um mês comum."',engage:'',cta:'Continua ↓'},
+    {num:2,type:'sf-pov',typeLabel:'🎥 B-roll',format:'🎥 B-roll Câmera Lenta · ~20s',title:'Reunião estratégica de 8h',headline:'"Cada reunião aqui vale mais que um mês de audiências."',legenda:'',visual:'Sala de reunião, câmera lenta, mesa com papéis e energético.',fala:'Narração off: "Esse é o ambiente onde as decisões reais acontecem."',engage:'⚙️ Barra de Reação: "Você quer esse estilo de vida?" 🔥',cta:'Me chama no DM se você quer construir isso 🔥'},
+    {num:3,type:'sf-enquete',typeLabel:'⚙️ Enquete',format:'📸 Texto Estático + Enquete',title:'Você trabalha por necessidade ou por propósito?',headline:'"Tem uma diferença enorme entre trabalhar por obrigação e trabalhar por construção."',legenda:'',visual:'Fundo azul. Texto grande em mostarda. Enquete abaixo.',fala:'',engage:'⚙️ Enquete: "Necessidade / Propósito"',cta:'Amanhã: bastidores do escritório 📸'},
+  ]},
+  {num:3,weekday:'Quarta-Feira',theme:'Bastidores — O que Acontece na Sala do CEO',pilar:'p-hum',objective:'Prova Social + Engajamento + Caixinha',stories:[
+    {num:1,type:'sf-bastidor',typeLabel:'🎥 Bastidor',format:'🎥 Câmera Informal · ~25s',title:'O que acontece na sala do CEO — hoje',headline:'"Isso é o que ninguém mostra. Eu mostro."',legenda:'',visual:'Câmera informal. Mesa, monitores, documentos, bloco de notas. Tom transparente e autêntico.',fala:'"Esse aqui é o bastidor real. Hoje eu tenho [X reuniões]. Sem glamour — aqui é trabalho de verdade."',engage:'',cta:'Continua ↓'},
+    {num:2,type:'sf-bastidor',typeLabel:'🎥 Bastidor',format:'🎥 Vídeo Bastidor · ~20s',title:'Setup de reunião com cliente de alta performance',headline:'"Cada reunião aqui é uma tomada de decisão milionária."',legenda:'',visual:'Sala de reunião antes do cliente: mesa organizada, documentos, energético.',fala:'"Em [X] minutos começa uma reunião que vai definir o próximo passo de uma empresa."',engage:'⚙️ Barra de Reação: "Isso é o que você quer para sua advocacia?" 🔥',cta:'Continua ↓'},
+    {num:3,type:'sf-caixinha',typeLabel:'⚙️ Caixinha',format:'📹 Vídeo + ⚙️ Caixinha Instagram',title:'Caixinha: o que você quer saber sobre minha rotina de CEO?',headline:'"Me manda sua pergunta. Amanhã respondo ao vivo."',legenda:'',visual:'Thiago olha para a câmera 3-4s e fala chamada, depois caixinha sobreposta.',fala:'"Pergunta qualquer coisa sobre como eu gerencio o escritório. Respondo amanhã."',engage:'⚙️ Caixinha de Perguntas — tema: Gestão e Rotina CEO',cta:'Manda sua pergunta agora 👇'},
+  ]},
+  {num:4,weekday:'Quinta-Feira',theme:'Caixinha — Respondendo Gestão e Rotina',pilar:'p-eng',objective:'Engajamento + Alcance Orgânico + Autoridade',stories:[
+    {num:1,type:'sf-caixinha',typeLabel:'📬 Resp. Caixinha',format:'📹 Câmera Direta · ~20s',title:'"Como você escolhe com quem trabalha?" — respondendo',headline:'"Eu entrevisto o cliente antes de ele me entrevistar."',legenda:'',visual:'Pergunta da caixinha sobreposta, Thiago responde direto.',fala:'"Tenho um processo de qualificação. Não é o cliente que me escolhe primeiro — sou eu que avalio o perfil."',engage:'',cta:'Continua ↓'},
+    {num:2,type:'sf-caixinha',typeLabel:'📬 Resp. Caixinha',format:'📹 Câmera Direta · ~20s',title:'"Quantas horas por dia você trabalha?" — respondendo',headline:'"Número de horas é a métrica errada. A certa: quantas decisões estratégicas tomei hoje?"',legenda:'',visual:'Mesma configuração.',fala:'"Não conto horas. Conto impacto. O jogo não é duração — é qualidade de decisão."',engage:'',cta:'Continua ↓'},
+    {num:3,type:'sf-caixinha',typeLabel:'📬 Resp. Caixinha',format:'📹 Câmera Direta · ~35s',title:'"Como você escala um escritório?" — respondendo',headline:'"Sistemas, pessoas e posicionamento. Nessa ordem."',legenda:'',visual:'Thiago usa os dedos para enumerar. Tom consultivo.',fala:'"Primeiro sistemas — processos que funcionam sem você. Depois pessoas melhores que você. Por último posicionamento para atrair o cliente certo."',engage:'⚙️ Enquete: "Você tem esses 3 pilares?"',cta:'"Comenta aqui sua maior dificuldade." ↓'},
+  ]},
+  {num:5,weekday:'Sexta-Feira',theme:'Conselho + Lição da Semana',pilar:'p-aut',objective:'Conexão Emocional + Salvamentos + Lead',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Tom CEO · ~50s',title:'Conselho para quem saiu da faculdade de Direito',headline:'"A faculdade te ensinou a ser bom advogado. A rua vai te ensinar a ser CEO."',legenda:'',visual:'Thiago sentado, tom de líder íntimo. Iluminação mais quente.',fala:'"Três coisas para mim logo que sai: Um — posicione antes de ter volume. Dois — construa rede antes de precisar. Três — precifique pelo valor, não pelo medo."',engage:'⚙️ Barra de Reação: "Esse conselho eu precisava ouvir" 💡',cta:'Salva esse story e manda pra alguém que acabou de se formar.'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Autêntica · ~40s',title:'Lição da semana',headline:'"Toda semana eu erro. Toda semana eu melhoro."',legenda:'',visual:'Tom mais casual. Pode ser local diferente. Autenticidade > produção.',fala:'"Essa semana [situação real]. O que aprendi foi [aprendizado]. Compartilho porque sei que muita gente passa pelo mesmo."',engage:'⚙️ Enquete: "Você passa por algo parecido?"',cta:'Amanhã: destaque especial. Ativa o sino 🔔'},
+    {num:3,type:'sf-link',typeLabel:'🔗 CTA',format:'📹 Câmera + 🔗 Link Clicável',title:'Programa CEO — para quem quer o próximo nível',headline:'"Se você se reconheceu nessa semana de conteúdo, o Programa CEO é pra você."',legenda:'',visual:'Thiago direto. Link sticker abaixo do rosto.',fala:'"O Programa CEO é onde eu te ensino a aplicar isso no seu escritório, com acompanhamento direto. Se você está pronto, o link está aqui."',engage:'🔗 Sticker de Link: Programa CEO',cta:'Clica no link 🔥'},
+  ]},
+  {num:6,weekday:'Sábado',theme:'Destaque — Quem é Thiago Queiroz',pilar:'p-aut',objective:'Construção de Destaque + Prova Social',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Destaque',format:'📹 Vídeo Institucional Alta Qualidade · ~45s',title:'Apresentação — para o Destaque "Quem Sou"',headline:'"Advogado. CEO. Alta Performance. Esse é o Queiroz Associados."',legenda:'',visual:'Thiago em terno, fundo institucional com logo. Iluminação profissional. Tripé.',fala:'"Sou o Thiago Queiroz. Advogado especialista em direito empresarial e patrimonial, CEO do Queiroz Associados — e referência em alta performance para advogados que querem escalar."',engage:'',cta:'Desliza pra ver mais sobre o escritório ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Destaque',format:'📹 Vídeo Institucional · ~40s',title:'O escritório — cases, conquistas, resultados',headline:'"Não medimos por anos de experiência. Medimos por resultado entregue."',legenda:'',visual:'Mesma qualidade. Apresentar dados concretos.',fala:'"Nos últimos [X] anos, o Queiroz Associados [resultado 1] [resultado 2]. Isso não é história. É resultado mensurável."',engage:'',cta:'Continua ↓'},
+    {num:3,type:'sf-link',typeLabel:'🔗 Destaque',format:'📹 Vídeo + 🔗 Link Sticker',title:'Como funciona a assessoria e o Programa CEO',headline:'"Para quem quer o próximo nível — como empresa ou como advogado CEO."',legenda:'',visual:'Thiago na câmera, tom direto. Link sticker visível.',fala:'"Se você é empresário que precisa de assessoria jurídica ou advogado que quer escalar como CEO, clica no link."',engage:'🔗 Sticker de Link clicável',cta:'Clica no link ou me chama no direct 🔥'},
+  ]},
+  {num:7,weekday:'Domingo',theme:'Reflexão Semanal — Família e Patrimônio',pilar:'p-aut',objective:'Conexão Emocional + Compartilhamento',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Reflexão',format:'📹 Câmera Íntima · ~35s',title:'"Construir um patrimônio exige muito. Os filhos precisam entender."',headline:'"O que você está construindo hoje vai proteger gerações que você ainda não conhece."',legenda:'',visual:'Tom íntimo e pessoal. Pode ser em casa. Domingo. Iluminação natural.',fala:'"A conversa que poucos pais têm com os filhos sobre as longas horas de trabalho. Não é por dinheiro. É por proteção."',engage:'⚙️ Enquete: "Você já teve essa conversa?"',cta:'Compartilha com alguém que precisa ouvir isso 💛'},
+  ]},
+  {num:8,weekday:'Segunda-Feira',theme:'Energético com Dúvida — Gestão vs Pessoas',pilar:'p-aut',objective:'Autoridade + Educativo + Engajamento',stories:[
+    {num:1,type:'sf-video',typeLabel:'⚡ Quadro Fixo',format:'📹 Câmera Informal · ~40s',title:'Energético com Dúvida: Gestão de processos vs. pessoas',headline:'"A escala vem quando você resolve o problema humano, não o técnico."',legenda:'"Todo escritório que trava tem o mesmo gargalo — mas poucos sabem identificar."',visual:'Thiago com energético em mãos. Tom consultivo e informal. Quadro fixo toda segunda.',fala:'"Segunda-feira, energético na mão. Pergunta: o que trava o escritório — processo ou gente? Processo é o quê. Pessoa é o como. Quando confunde os dois, nada funciona."',engage:'⚙️ Enquete: "Você gere mais pessoas ou processos hoje?"',cta:'"Sua dúvida pra próxima segunda? Comenta." ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~30s',title:'Como identificar e corrigir o gargalo agora',headline:'"Se o gargalo é de processo: automatize. Se for de pessoa: contrate ou treine."',legenda:'',visual:'Energético ainda em mãos ou na mesa. Tom assertivo.',fala:'"Teste: se você sair por 2 semanas, o escritório funciona? Não = gargalo de processo. Funciona mas cai qualidade = gargalo de pessoa."',engage:'⚙️ Barra de Reação: "Você descobriu seu gargalo?" 🎯',cta:'Salva esse story.'},
+  ]},
+  {num:9,weekday:'Terça-Feira',theme:'POV — Advogado do Agro',pilar:'p-pov',objective:'Aspiração + Nicho + Compartilhamento',stories:[
+    {num:1,type:'sf-pov',typeLabel:'👁️ POV',format:'🎥 Vídeo POV Imersivo · ~30s',title:'POV: Você é advogado do Agro — visita a fazenda de 500 ha',headline:'"POV: seu cliente tem 500 hectares e você resolve o jurídico enquanto ele colhe."',legenda:'',visual:'Se possível: área rural ou campo. Câmera lenta. Trilha rústica/instrumental sutil.',fala:'"Você acorda 5h. Reunião às 7h. Contrato de arrendamento de dois milhões na pasta. O agro puxou mais de 2 tri do PIB. Quem protege juridicamente isso?"',engage:'⚙️ Barra de Reação: "Você toparia esse modelo?" 🌾',cta:'Esse é um dos mercados mais lucrativos hoje. Amanhã eu conto por quê. ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~45s',title:'Por que a advocacia do Agro é um dos mercados mais lucrativos',headline:'"O agro puxou R$2 tri do PIB em 2024. Quem protege juridicamente isso?"',legenda:'',visual:'Thiago na câmera, tom educativo e estratégico.',fala:'"O agronegócio representa +25% do PIB. São contratos de arrendamento, sucessão rural, licenciamento ambiental. Mercado gigante e subatendido."',engage:'⚙️ Enquete: "Você atua ou pensa em atuar no Agro?"',cta:'Comenta AGRO se quer conteúdo específico sobre esse nicho.'},
+  ]},
+  {num:10,weekday:'Quarta-Feira',theme:'Bastidores Escritório + Caixinha CEO',pilar:'p-hum',objective:'Prova Social + Engajamento Caixinha',stories:[
+    {num:1,type:'sf-bastidor',typeLabel:'🎥 Bastidor',format:'🎥 Câmera Informal · ~25s',title:'Bastidor: reunião estratégica de equipe',headline:'"Um escritório de alta performance funciona por método."',legenda:'',visual:'Câmera informal antes/depois de reunião real.',fala:'"Toda quarta tem alinhamento estratégico aqui. Cada reunião tem pauta, meta e decisão."',engage:'',cta:'Continua ↓'},
+    {num:2,type:'sf-bastidor',typeLabel:'🎥 Bastidor',format:'📹 Câmera Direta · ~25s',title:'Os 2 valores que guiam a cultura do Queiroz Associados',headline:'"Ambiente certo gera resultado certo."',legenda:'',visual:'Thiago de frente, escritório ao fundo.',fala:'"Dois pilares: combinado é sagrado. E cada pessoa entende o impacto do que faz na vida do cliente."',engage:'⚙️ Barra de Reação: "Você tem isso no seu escritório?" 🏢',cta:'Continua ↓'},
+    {num:3,type:'sf-caixinha',typeLabel:'⚙️ Caixinha',format:'📹 Vídeo Curto + ⚙️ Caixinha Instagram',title:'Caixinha: o que você quer saber sobre gestão jurídica de alto nível?',headline:'"Me manda. Respondo amanhã ao vivo."',legenda:'',visual:'Thiago aparece 5s convidativo, depois caixinha sobreposta.',fala:'"Manda sua dúvida: equipe, clientes, processos, escala. Amanhã respondo."',engage:'⚙️ Caixinha — tema: Gestão Jurídica',cta:'Pergunta agora 👇'},
+  ]},
+  {num:11,weekday:'Quinta-Feira',theme:'O Erro que Impede 7 Dígitos',pilar:'p-aut',objective:'Autoridade + Viralização + Geração de Leads',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera · Gancho Forte · ~40s',title:'O erro silencioso que impede 7 dígitos',headline:'"Não é falta de cliente. Não é falta de talento. É isso aqui."',legenda:'"E a maioria nunca descobre."',visual:'Pausa de 2 segundos antes de revelar. Tom de revelação.',fala:'"Padrão que se repete em quem está travado nos seis dígitos: vendem hora, não valor. Com isso criaram um teto invisível para o faturamento."',engage:'⚙️ Enquete: "Você vende hora ou valor hoje?"',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~35s',title:'Como mudar o modelo — 3 passos agora',headline:'"Com precificação por valor: você fatura mais e trabalha menos."',legenda:'',visual:'Tom prescritivo. Enumera com a mão.',fala:'"Um: identifique o problema que vale mais para o cliente. Dois: precifique o resultado, não a hora. Três: comunique valor antes do preço."',engage:'',cta:'"Comenta SISTEMA para o guia no direct." 🔥'},
+  ]},
+  {num:12,weekday:'Sexta-Feira',theme:'3 Livros + Lição da Semana',pilar:'p-aut',objective:'Autoridade + Salvamentos + Engajamento',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera + Livros · ~45s',title:'3 livros que mudaram meu jogo mais do que qualquer Vade Mecum',headline:'"Se você só lê direito, vai crescer devagar. Isso aqui acelera tudo."',legenda:'',visual:'Thiago mostra cada livro ao citar. Pode estar sentado com os 3 na mesa.',fala:'"[Livro 1] — me ensinou [aprendizado aplicado]. [Livro 2] — mudou [decisão específica]. [Livro 3] — me fez [resultado real]."',engage:'⚙️ Enquete: "Você lê livros fora do jurídico?"',cta:'"Salva e me conta qual você vai ler primeiro." ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Casual · ~35s',title:'Lição da semana: o que me surpreendeu',headline:'"Toda semana tem uma lição. Essa semana foi essa."',legenda:'',visual:'Tom casual e íntimo. Autenticidade > produção.',fala:'"Essa semana [situação real específica]. O que aprendi? [aprendizado concreto]."',engage:'⚙️ Barra de Reação: "Você aprendeu algo parecido essa semana?"',cta:'"Amanhã: bastidores do Programa CEO. Não perde."'},
+    {num:3,type:'sf-link',typeLabel:'🔗 CTA',format:'📹 Câmera + 🔗 Link Sticker',title:'Programa CEO: o próximo passo para quem está pronto',headline:'"Essa semana mostrei o método. O Programa CEO é onde você aplica."',legenda:'',visual:'Thiago direto. Tom confiante. Link sticker visível.',fala:'"Se você acompanhou essa semana, já sabe como eu penso. O Programa CEO aplica isso no seu contexto, do diagnóstico à escala."',engage:'🔗 Sticker de Link: Programa CEO',cta:'Me chama com CEO 🔥'},
+  ]},
+  {num:13,weekday:'Sábado',theme:'Destaque — Bastidores do Programa CEO',pilar:'p-con',objective:'Conversão + Prova Social',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Destaque',format:'📹 Alta Qualidade · ~40s',title:'Bastidores do Programa CEO — o que acontece por dentro',headline:'"Você vai ver o que a maioria nunca vê."',legenda:'',visual:'Ambiente das sessões, materiais, setup. Tom exclusivo e aspiracional.',fala:'"O Programa CEO não é um curso. É um processo individualizado — diagnóstico do que está travando, construção do próximo passo, acompanhamento direto."',engage:'',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Destaque',format:'📹 Câmera Direta · ~45s',title:'Case real: transformação de um aluno em 90 dias',headline:'"Esse resultado ele não conseguiria sem o método."',legenda:'',visual:'Thiago conta o case com orgulho genuíno. Anonimizado se necessário.',fala:'"Um aluno entrou com [situação X]. Em 90 dias ele [resultado Y]. O que mudou? [mudança específica]."',engage:'',cta:'Continua ↓'},
+    {num:3,type:'sf-link',typeLabel:'🔗 Destaque',format:'📹 Câmera + 🔗 Link Sticker',title:'Como entrar no Programa CEO',headline:'"As vagas são limitadas. O critério é intenção real."',legenda:'',visual:'Thiago direto, tom claro. Link posicionado.',fala:'"Manda CEO no direct, eu explico como funciona. Sem pressão."',engage:'🔗 Sticker de Link: Programa CEO',cta:'Clica no link ou DM com CEO 🔥'},
+  ]},
+  {num:14,weekday:'Domingo',theme:'Reflexão — Networking de Elite',pilar:'p-aut',objective:'Engajamento + Compartilhamento',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Reflexão',format:'📹 Câmera Íntima · ~30s',title:'"Você é a média das 5 pessoas com quem mais convive."',headline:'"As pessoas com quem você almoça hoje definem quanto vai faturar amanhã."',legenda:'',visual:'Ambiente casual, domingo. Produção mais suave.',fala:'"Quando mudei o nível das minhas conversas, mudou o nível das minhas decisões — e dos meus resultados."',engage:'⚙️ Enquete: "Com quem você precisa estar mais perto?"',cta:'Compartilha com alguém que precisa refletir 💛'},
+  ]},
+  {num:15,weekday:'Segunda-Feira',theme:'O que o Banco Não te Conta',pilar:'p-aut',objective:'Viralização + Compartilhamentos',stories:[
+    {num:1,type:'sf-video',typeLabel:'⚡ Energético',format:'📹 Câmera Informal · ~45s',title:'O que o banco não quer que você saiba',headline:'"Cada produto que o banco te oferece tem uma margem que você não vê."',legenda:'"Segunda-feira, energético na mão, verdade na mesa."',visual:'Thiago com energético. Tom de revelação — não alarmista, direto.',fala:'"Três situações onde o banco ganha com sua desinformação: seguro vinculado ao financiamento (pode trocar), tarifa de conta jurídica (negociável), CDB do banco vs. mercado aberto (você perde dinheiro toda semana)."',engage:'⚙️ Barra de Reação: "Você sabia disso?" 😮',cta:'"Salva esse story."'},
+    {num:2,type:'sf-caixinha',typeLabel:'⚙️ Caixinha',format:'📹 Vídeo Educativo + ⚙️ Caixinha',title:'O que você pode fazer juridicamente para proteger seu dinheiro',headline:'"Proteção patrimonial não é para rico. É para inteligente."',legenda:'',visual:'Tom consultivo.',fala:'"Holding familiar, previdência estruturada, blindagem de bens. Se você não sabe, me manda sua dúvida."',engage:'⚙️ Caixinha: "Qual dúvida sobre proteção do patrimônio?"',cta:'"Me manda — amanhã respondo." ↓'},
+  ]},
+  {num:16,weekday:'Terça-Feira',theme:'Isso Pode Estar Custando Seu Lucro',pilar:'p-aut',objective:'Urgência + Engajamento + Lead',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera · Urgência Controlada · ~40s',title:'Isso pode estar custando o seu lucro — e você não sabe',headline:'"O vazamento silencioso que 7 em cada 10 empresas têm."',legenda:'',visual:'Tom de diagnóstico. "Eu vi isso em muitos casos."',fala:'"Três erros que vejo em quase todo mundo: estrutura societária desatualizada, contratos sem cláusula de rescisão adequada, e tributação no regime errado. Cada um custa dinheiro real todo mês."',engage:'⚙️ Enquete: "Você revisou sua estrutura jurídica esse ano?"',cta:'Continua ↓'},
+    {num:2,type:'sf-foto',typeLabel:'📸 Card',format:'📸 Card Visual Estático (Canva)',title:'Os 3 sinais de que sua empresa está juridicamente exposta',headline:'"Se você tem 1 desses 3, já está perdendo dinheiro."',legenda:'',visual:'Card Canva: fundo azul escuro, título em mostarda, lista com ícone de alerta. Altamente salvável.',fala:'',engage:'⚙️ Barra de Reação: "Você tem algum desses sinais?" 🚨',cta:'"Me chama com EXPOSTO para análise." 🔥'},
+  ]},
+  {num:17,weekday:'Quarta-Feira',theme:'3 Bens que o Banco Não Pode Tomar',pilar:'p-aut',objective:'Salvamentos + Alcance Orgânico',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta Educativo · ~50s',title:'3 bens que o banco não pode te tomar por lei',headline:'"Isso está na lei. Mas ninguém te conta."',legenda:'"Salva antes de terminar de assistir."',visual:'Tom de revelação educativa. Usa dedos para enumerar. Pausa antes de revelar.',fala:'"Um — bem de família registrado. Dois — FGTS. Três — previdência PGBL ou VGBL estruturada. Três escudos que a lei criou e que a maioria não usa."',engage:'⚙️ Enquete: "Você sabia de todos os 3?"',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~30s',title:'Como proteger antes de precisar',headline:'"Quando você precisa de proteção, geralmente já é tarde."',legenda:'',visual:'Tom reflexivo. Analogia do plano de saúde.',fala:'"Blindagem patrimonial é como plano de saúde — você não contrata quando está doente. Contrata enquanto está saudável."',engage:'',cta:'"Salva e manda pro WhatsApp do seu sócio."'},
+    {num:3,type:'sf-caixinha',typeLabel:'⚙️ Caixinha',format:'📹 Vídeo + ⚙️ Caixinha Instagram',title:'Caixinha: o que você não entende sobre proteção patrimonial?',headline:'"Me manda sua dúvida. Sem julgamento."',legenda:'',visual:'Thiago aparece 5s com tom acolhedor.',fala:'"Manda qualquer dúvida — da mais básica à mais técnica. Amanhã respondo."',engage:'⚙️ Caixinha de Perguntas',cta:'Pergunta agora 👇'},
+  ]},
+  {num:18,weekday:'Quinta-Feira',theme:'Respondendo Caixinha — Patrimônio',pilar:'p-eng',objective:'Engajamento + Autoridade + Lead',stories:[
+    {num:1,type:'sf-caixinha',typeLabel:'📬 Resp. Caixinha',format:'📹 Câmera Direta · ~25s',title:'"Holding familiar vale a pena?" — respondendo',headline:'"Depende do seu patrimônio. Mas na maioria dos casos: sim."',legenda:'',visual:'Pergunta sobreposta no topo. Thiago responde.',fala:'"Holding vale quando você tem patrimônio para separar do risco da empresa ou quando a sucessão é complexa. O custo se recupera no primeiro ano."',engage:'',cta:'Continua ↓'},
+    {num:2,type:'sf-caixinha',typeLabel:'📬 Resp. Caixinha',format:'📹 Câmera Direta · ~25s',title:'"Previdência privada protege mesmo?" — respondendo',headline:'"Depende de como está estruturada. Aqui está a diferença."',legenda:'',visual:'Tom técnico traduzido para simples.',fala:'"VGBL mais blindado, não entra no inventário. PGBL tem benefício fiscal. O erro é contratar sem entender o objetivo."',engage:'⚙️ Enquete: "Você tem previdência estruturada corretamente?"',cta:'Continua ↓'},
+    {num:3,type:'sf-link',typeLabel:'🔗 CTA',format:'📹 Câmera + 🔗 Link Sticker',title:'Para análise real do seu patrimônio',headline:'"Essa conversa pode valer muito mais do que você imagina."',legenda:'',visual:'Thiago direto. Link sticker claro.',fala:'"Se você se identificou, provavelmente precisa de uma análise completa. Me chama no direct com ANÁLISE."',engage:'🔗 Sticker de Link',cta:'"Me chama com ANÁLISE." 🔥'},
+  ]},
+  {num:19,weekday:'Sexta-Feira',theme:'Empresários de Alto Nível Não Compram Barato',pilar:'p-aut',objective:'Posicionamento + Conversão Direta',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera CEO · ~45s',title:'Por que empresários de alto nível não contratam o mais barato',headline:'"O empresário de verdade não procura o mais barato. Procura o mais estratégico."',legenda:'',visual:'Thiago de blazer/terno. Tom de CEO com outros CEOs.',fala:'"Uma cláusula mal redigida num contrato de dez milhões pode custar a empresa inteira. O advogado barato não economiza — multiplica o risco."',engage:'⚙️ Barra de Reação: "Você concorda?" 💼',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~30s',title:'O perfil do cliente que escolhe assessoria estratégica',headline:'"Esse é o perfil de quem decide proteger enquanto ainda tem tempo."',legenda:'',visual:'Tom espelho — faz o seguidor se reconhecer.',fala:'"O empresário que trabalha com o Queiroz já faturou bem, tem patrimônio para proteger, e entendeu que advocacia estratégica não é custo — é investimento. Enquadra?"',engage:'⚙️ Enquete: "Esse perfil tem a ver com você?"',cta:'"Se você é esse empresário, me chama no direct." 🔥'},
+    {num:3,type:'sf-link',typeLabel:'🔗 CTA',format:'📹 Câmera + 🔗 Link',title:'Lição da semana + CTA assessoria',headline:'"O melhor investimento jurídico é antes de precisar."',legenda:'',visual:'Tom de fechamento semanal. Mais leve.',fala:'"Essa semana falei sobre o que separa quem protege de quem perde. O link está aqui."',engage:'🔗 Sticker de Link',cta:'Clica no link ou me chama 🔥'},
+  ]},
+  {num:20,weekday:'Sábado',theme:'Destaque — Proteção Patrimonial',pilar:'p-aut',objective:'Educativo + Destaque Institucional',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Destaque',format:'📹 Alta Qualidade · ~50s',title:'Os 3 pilares da proteção patrimonial — guia completo',headline:'"Salva e compartilha — o guia que ninguém fez em stories ainda."',legenda:'',visual:'Story de alta produção. Thiago com os 3 pilares claros.',fala:'"Estrutura societária correta. Blindagem de bens. Planejamento tributário e sucessório integrado. Os três juntos formam o escudo completo."',engage:'',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Destaque',format:'📹 Câmera Direta · ~40s',title:'O que a maioria dos empresários deixa exposto',headline:'"Ignorância jurídica não é desculpa. É risco diário."',legenda:'',visual:'Lista os pontos críticos com consequência real.',fala:'"Sócio sem acordo de quotistas, imóveis em PF sem proteção, contratos sem cláusula de limitação. Cada um desses é risco que você carrega hoje."',engage:'',cta:'Continua ↓'},
+    {num:3,type:'sf-link',typeLabel:'🔗 Destaque',format:'📹 Câmera + 🔗 Link',title:'Como o Queiroz Associados estrutura a proteção do seu negócio',headline:'"Da análise ao plano de ação — como funciona nossa assessoria."',legenda:'',visual:'Thiago objetivo. Link bem posicionado.',fala:'"Começa com diagnóstico da estrutura atual. Depois plano de ação personalizado. Me chama com ASSESSORIA."',engage:'🔗 Sticker de Link',cta:'Me chama com ASSESSORIA 🔥'},
+  ]},
+  {num:21,weekday:'Domingo',theme:'Reflexão — Decisão vs. Procrastinação',pilar:'p-aut',objective:'Engajamento + Compartilhamento',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Reflexão',format:'📹 Câmera Íntima · ~35s',title:'"Construir um patrimônio é uma decisão. Protegê-lo também."',headline:'"A maioria das perdas patrimoniais começaram com uma decisão que nunca foi tomada."',legenda:'',visual:'Ambiente pessoal, domingo. Não precisa de produção elevada.',fala:'"Empresários bem-sucedidos perdem o que construíram não por má sorte — mas porque adiaram uma decisão jurídica. Decisão adiada não desaparece. Vira problema futuro."',engage:'⚙️ Enquete: "Você tem alguma decisão patrimonial postergando?"',cta:'Compartilha com quem precisa tomar uma decisão hoje 💛'},
+  ]},
+  {num:22,weekday:'Segunda-Feira',theme:'Rotina de Alta Performance',pilar:'p-aut',objective:'Humanização + Atração + Salvamentos',stories:[
+    {num:1,type:'sf-bastidor',typeLabel:'🎥 Day-life',format:'🎥 B-roll Narrado · ~35s',title:'Minha rotina real: 5h30 às encerrar',headline:'"O que separa quem escala é o que acontece depois das 9h."',legenda:'',visual:'B-roll: relógio, energético sendo aberto, caderno, tela com agenda. Câmera lenta. Narração off.',fala:'Off: "5h30 acorda. 6h leitura ou treino. 7h30 revisão estratégica — o que é decisão, delegação, descarte."',engage:'⚙️ Barra de Reação: "Você tem rotina estruturada assim?" ⚡',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~35s',title:'Os blocos sagrados da agenda',headline:'"Existem blocos na minha agenda que nem eu mesmo cancelo."',legenda:'',visual:'Pode mostrar brevemente a agenda.',fala:'"Três blocos sagrados: revisão estratégica matinal, leitura/desenvolvimento, encerramento do dia. Quem respeita esses blocos não fica reativo."',engage:'⚙️ Enquete: "Você tem blocos sagrados na agenda?"',cta:'"Me conta qual parte da rotina quer melhorar." ↓'},
+  ]},
+  {num:23,weekday:'Terça-Feira',theme:'POV — Thiago CEO em Dia de Decisão',pilar:'p-pov',objective:'Aspiração + Imersão + Compartilhamento',stories:[
+    {num:1,type:'sf-pov',typeLabel:'👁️ POV',format:'🎥 Vídeo POV Imersivo · ~30s',title:'POV: Você é Thiago Queiroz em dia de decisão',headline:'"POV: você tem 3 reuniões hoje que definem o próximo trimestre."',legenda:'',visual:'Câmera acompanha: entrar na sala, sentar na cadeira do CEO, abrir documentos, ligar.',fala:'Narração discreta: "8h. Reunião com investidor às 9h. Decisão sobre nova área às 11h. Em cada sala, alguém espera a decisão certa."',engage:'⚙️ Barra de Reação: "Você se vê aqui?" 🔥',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~35s',title:'A diferença entre o advogado que executa e o CEO que decide',headline:'"Advogado executa. CEO decide. Qual você quer ser?"',legenda:'',visual:'Tom direto e provocativo.',fala:'"Advogado faz a petição, vai à audiência. CEO decide quem contratar, qual cliente aceitar. O salto não é de competência — é de identidade."',engage:'⚙️ Enquete: "Você se vê mais como advogado ou CEO?"',cta:'Amanhã: bastidores de como faço conteúdo. 📸'},
+  ]},
+  {num:24,weekday:'Quarta-Feira',theme:'Bastidores de Gravação de Conteúdo',pilar:'p-hum',objective:'Humanização + Caixinha',stories:[
+    {num:1,type:'sf-bastidor',typeLabel:'🎥 Bastidor',format:'🎥 Câmera Informal Bastidor · ~25s',title:'Bastidores: como eu faço os vídeos para o Instagram',headline:'"O que você vê em 60s levou isso aqui para fazer."',legenda:'',visual:'Setup real: iluminação, tripé, celular, anotações do roteiro. Tom descontraído.',fala:'"Bastidor honesto: anoto a ideia, escrevo os pontos, testo enquadramento, gravo 2 ou 3 takes, edito o mínimo. Não tem mágica. Tem consistência."',engage:'',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~30s',title:'Como eu escolho os temas — não é aleatório',headline:'"Cada story tem um objetivo estratégico por trás."',legenda:'',visual:'Pode mostrar versão genérica do calendário. Tom transparente.',fala:'"Tenho um calendário de 30 dias onde cada story tem objetivo: autoridade, engajamento, conversão ou humanização."',engage:'⚙️ Barra de Reação: "Você nunca tinha pensado que era assim?" 😮',cta:'Continua ↓'},
+    {num:3,type:'sf-caixinha',typeLabel:'⚙️ Caixinha',format:'📹 Vídeo + ⚙️ Caixinha Instagram',title:'Caixinha: o que você quer nos próximos 30 dias?',headline:'"Me conta. Você vai ditar o próximo mês de conteúdo."',legenda:'',visual:'Thiago aparece 5s animado.',fala:'"Qual tema você mais quer: direito empresarial, gestão, rotina, mentalidade, carreira CEO?"',engage:'⚙️ Caixinha de Perguntas',cta:'Pergunta agora 👇'},
+  ]},
+  {num:25,weekday:'Quinta-Feira',theme:'A Virada: De Advogado para CEO',pilar:'p-aut',objective:'Storytelling + Engajamento + Lead',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Storytelling',format:'📹 Câmera Íntima · ~50s',title:'O dia em que parei de ser advogado e comecei a ser CEO',headline:'"Tem um dia em que tudo muda. Eu lembro exatamente do meu."',legenda:'"Não foi gradual. Foi uma decisão."',visual:'Câmera intimista. "Deixa eu te contar uma história". Ritmo mais lento.',fala:'"Eu lembro do dia exato. Estava [situação específica real]. E percebi que tratava meu escritório como emprego — não como empresa. Foi aí que decidi virar CEO."',engage:'⚙️ Enquete: "Você já teve essa virada?"',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~45s',title:'As 3 decisões concretas que me tornaram CEO',headline:'"1: parar de vender hora. 2: montar equipe antes. 3: investir em posicionamento de CEO."',legenda:'',visual:'Thiago enumera com os dedos.',fala:'"Primeiro — parei de cobrar por hora. Segundo — contratei antes de ter receita garantida. Terceiro — investi em me posicionar como CEO do escritório antes de ser reconhecido como tal."',engage:'',cta:'"Qual dessas você ainda não tomou? Comenta." ↓'},
+  ]},
+  {num:26,weekday:'Sexta-Feira',theme:'Programa CEO — Bastidores e CTA Final da Semana',pilar:'p-con',objective:'Conversão Direta + Prova Social',stories:[
+    {num:1,type:'sf-video',typeLabel:'🎥 Bastidor CEO',format:'🎥 Bastidor Alta Qualidade · ~35s',title:'Bastidores de uma sessão real do Programa CEO',headline:'"O que acontece aqui não está disponível em nenhum curso."',legenda:'',visual:'Ambiente de sessão, materiais, caderno. Tom de exclusividade.',fala:'"Cada sessão começa com diagnóstico — o que estava planejado vs. o que aconteceu. Depois construímos o próximo passo do CEO. Não é teoria — é aplicação real."',engage:'⚙️ Barra de Reação: "Você quer fazer parte disso?" 🎯',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera · Resultado · ~45s',title:'O que um aluno CEO transformou em 90 dias',headline:'"Esse resultado ele não teria sozinho. O método encurta o caminho."',legenda:'',visual:'Thiago contando o case com orgulho.',fala:'"Aluno entrou faturando [X], escritório 100% dependente dele. Em 90 dias: sistema de operação, contratação de pessoa-chave, faturamento +[Y]%."',engage:'⚙️ Enquete: "Você quer esse resultado em 90 dias?"',cta:'Continua ↓'},
+    {num:3,type:'sf-link',typeLabel:'🔗 CTA Programa CEO',format:'📹 Câmera + 🔗 Link Sticker',title:'"As vagas do Programa CEO estão abertas. Mas são limitadas."',headline:'"Se você chegou até aqui essa semana, já sabe se o Programa CEO é pra você."',legenda:'',visual:'Thiago direto. Link centralizado.',fala:'"Me manda no direct com CEO. Eu explico como funciona. Sem pressão."',engage:'🔗 Sticker de Link: Programa CEO',cta:'"Me chama com CEO." 🔥'},
+  ]},
+  {num:27,weekday:'Sábado',theme:'Destaque Final — O Programa CEO & Alta Performance',pilar:'p-con',objective:'Conversão + Autoridade + Destaque',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Destaque',format:'📹 Institucional Alta Qualidade · ~50s',title:'O que é o Programa CEO & Alta Performance — e para quem é',headline:'"Não é para todo mundo. É para quem já decidiu ir além."',legenda:'',visual:'Thiago em terno, iluminação profissional, fundo institucional.',fala:'"Programa de acompanhamento individual para advogados que querem virar CEOs do próprio escritório. Três pilares: diagnóstico real, implementação de sistema de gestão, acompanhamento de resultado."',engage:'',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Destaque',format:'📹 Câmera Direta · ~40s',title:'O perfil do aluno CEO ideal — você se encaixa?',headline:'"O critério de seleção não é experiência. É mentalidade de CEO."',legenda:'',visual:'Thiago descrevendo o perfil com precisão.',fala:'"Advogado que já tem base, está com gargalo de crescimento, e está disposto a implementar — não apenas aprender. Quer ser CEO, não tarefeiro."',engage:'⚙️ Enquete: "Esse perfil tem a ver com você?"',cta:'Continua ↓'},
+    {num:3,type:'sf-link',typeLabel:'🔗 CTA',format:'📹 Câmera + 🔗 Link',title:'Como entrar no Programa CEO',headline:'"Um passo. Uma mensagem. Uma decisão de CEO."',legenda:'',visual:'Thiago simples e confiante.',fala:'"Me manda CEO no direct. Eu respondo. Só isso que depende de você."',engage:'🔗 Sticker de Link: Programa CEO',cta:'"Me chama com CEO agora." 🔥'},
+  ]},
+  {num:28,weekday:'Domingo',theme:'Reflexão Final — O Caminho Valeu',pilar:'p-aut',objective:'Conexão Emocional + Fechamento de Ciclo',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Reflexão',format:'📹 Câmera Íntima · ~40s',title:'"O caminho foi longo. Mas valeu cada erro."',headline:'"Não é sobre onde você está. É sobre para onde você decidiu ir como CEO."',legenda:'',visual:'Tom mais íntimo. Ambiente pessoal. Luz suave. Fecha um ciclo.',fala:'"Esses 28 dias foram sobre uma coisa só: mostrar que advogado e CEO não são identidades opostas. São etapas de um mesmo caminho de alta performance."',engage:'⚙️ Barra de Reação: "Você está no caminho certo?" 🧭',cta:'Compartilha com quem precisa de motivação hoje 💛'},
+  ]},
+  {num:29,weekday:'Segunda-Feira',theme:'O que Separa R$15k de R$150k por Mês',pilar:'p-aut',objective:'Viralização + Conversão',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera · Gancho Revelador · ~45s',title:'O que separa o advogado de R$15k do de R$150k',headline:'"Ambos se formaram na mesma faculdade. Trabalham as mesmas horas."',legenda:'"Salva antes de terminar de assistir."',visual:'Pausa de 2s antes de revelar o gancho.',fala:'"Não é especialidade. Não é esforço. É posicionamento de CEO, precificação e perfil de cliente. Os dois trabalham — um para manter, o outro para escalar."',engage:'⚙️ Barra de Reação: "Você achava que sabia a resposta?" 🎯',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera Direta · ~40s',title:'Como mudar de faixa — 3 passos agora',headline:'"Você não precisa trabalhar mais. Precisa pensar como CEO."',legenda:'',visual:'Thiago prescritivo, enumera com clareza.',fala:'"Um — defina nicho com problema caro. Dois — precifique pelo impacto. Três — processo de qualificação de clientes como CEO faria."',engage:'⚙️ Enquete: "Você já aplica algum desses?"',cta:'"Salva e manda pra um colega advogado." 🔥'},
+  ]},
+  {num:30,weekday:'Terça-Feira',theme:'Fechamento — O que Vem Por Aí',pilar:'p-con',objective:'Retenção + Conversão + Próximo Ciclo',stories:[
+    {num:1,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera · Tom Gratidão · ~40s',title:'30 dias de conteúdo — o que você aprendeu?',headline:'"Se você acompanhou esse mês, já tem 30 insights que a maioria nunca vai ter."',legenda:'',visual:'Tom de fechamento genuíno.',fala:'"Trinta dias. Trinta temas. Qual story te impactou mais? O próximo mês vai ser moldado pelo que você mais precisa como CEO."',engage:'⚙️ Caixinha: "Qual foi o story que mais te impactou?"',cta:'Continua ↓'},
+    {num:2,type:'sf-video',typeLabel:'📹 Vídeo',format:'📹 Câmera · ~30s',title:'O que vem nos próximos 30 dias — spoiler',headline:'"Ativa o sino. Você não vai querer perder."',legenda:'',visual:'Tom de teaser. Thiago pode ser mais leve.',fala:'"No próximo ciclo: [tema 1 de CEO], bastidores de [tema 2], e um conteúdo sobre [tema 3 de alta performance] que nunca mostrei antes."',engage:'⚙️ Enquete: "Você vai continuar acompanhando?"',cta:'Ativa as notificações 🔔'},
+    {num:3,type:'sf-link',typeLabel:'🔗 CTA Final',format:'📹 Câmera + 🔗 Link Sticker',title:'Último CTA do mês — Programa CEO aberto',headline:'"30 dias de conteúdo gratuito. O Programa CEO é onde tudo vira resultado real."',legenda:'',visual:'Thiago direto, confiante, sem pressão.',fala:'"Se esses 30 dias te mostraram algo, foi que o método existe e funciona. Me chama com CEO 30 no direct."',engage:'🔗 Sticker de Link: Programa CEO',cta:'"Me chama com CEO 30." 🔥'},
+  ]},
+];
+
+function renderFeed(){
+  const container=document.getElementById('feed-calendar');
+  let html='';
+  feedWeeks.forEach(w=>{
+    html+=`<div class="week-block">
+      <div class="week-hd">
+        <div class="week-num">${w.num}</div>
+        <div class="week-info"><div class="week-title">${w.title}</div><div class="week-sub">${w.sub}</div></div>
+        <div class="week-div"></div>
+      </div>
+      <div class="cards-grid">`;
+    w.vids.forEach((vi,i)=>{
+      const v=videos[vi];
+      const pc=v.pilar==='A'?'pill-a':v.pilar==='B'?'pill-b':'pill-c';
+      html+=`<div class="vcard-feed" onclick="openFeedModal(${vi})">
+        <div class="vcard-top">
+          <div class="vcard-day-row"><span class="vcard-day">${days[i]}</span><span class="vcard-badge">${v.num}</span></div>
+          <div class="pill ${pc}">● ${v.pilarlabel}</div>
+          <div class="vcard-title">${v.title}</div>
+        </div>
+        <div class="vcard-bot"><span class="vcard-obj">${v.obj}</span><span class="vcard-arr">→</span></div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  container.innerHTML=html;
+}
+
+function getFmtClass(fmt){
+  const m={'fmt-video':'fmt-video','fmt-photo':'fmt-photo','fmt-poll':'fmt-poll','fmt-box':'fmt-box','fmt-react':'fmt-react','fmt-cta':'fmt-cta','fmt-pov':'fmt-pov','fmt-behind':'fmt-behind'};
+  return m[fmt]||'fmt-video';
+}
+function renderWeek(n){
+  const w=weeks[n];
+  let html=`<div style="margin-bottom:14px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,3.5vw,22px);color:var(--mustard);margin-bottom:4px;">${w.theme}</div>
+    <div style="font-size:clamp(11px,2vw,12px);color:var(--gray);line-height:1.6;max-width:680px;margin-bottom:12px;">${w.desc}</div>
+    <div style="font-size:10px;color:var(--gray);margin-bottom:8px;letter-spacing:.06em;">← Role para ver todos os dias →</div>
+  </div>
+  <div class="wgrid-wrap"><div class="wgrid">`;
+  w.days.forEach(d=>{
+    html+=`<div class="dcol"><div class="dhdr"><span class="dnum">${d.num}</span>${d.day}</div>`;
+    d.stories.forEach(s=>{
+      html+=`<div class="scard ${s.pilar}">
+        <div class="scard-pilar">${s.pilar.replace('p-','').toUpperCase()}</div>
+        <div class="scard-fmtbadge ${getFmtClass(s.fmt)}">${s.fmtLabel}</div>
+        <div class="scard-title">${s.title}</div>
+        ${s.inter?`<div class="scard-type">${s.inter}</div>`:''}
+      </div>`;
+    });
+    html+=`</div>`;
+  });
+  html+=`</div></div>`;
+  document.getElementById('week-content').innerHTML=html;
+}
+
+function getInterBadge(engage){
+  if(!engage)return'';
+  let cls='ib-enquete',txt=engage;
+  if(engage.includes('Caixinha'))cls='ib-caixinha';
+  else if(engage.includes('Reação'))cls='ib-reacao';
+  else if(engage.includes('Link')||engage.includes('🔗'))cls='ib-link';
+  return `<span class="sf-interact-badge ${cls}">${txt}</span>`;
+}
+function pilarColor(p){
+  const m={'p-aut':'var(--mustard)','p-hum':'var(--sky)','p-eng':'var(--purple)','p-con':'var(--green)','p-pov':'var(--red)'};
+  return m[p]||'var(--mustard)';
+}
+function pilarLabel(p){
+  const m={'p-aut':'Autoridade','p-hum':'CEO/Bastidores','p-eng':'Engajamento','p-con':'Programa CEO','p-pov':'POV'};
+  return m[p]||p;
+}
+function renderDays(){
+  const container=document.getElementById('day-list-container');
+  let html='';
+  days30.forEach(d=>{
+    const col=pilarColor(d.pilar);
+    const fmts=[...new Set(d.stories.map(s=>s.typeLabel))];
+    html+=`<div class="day-block">
+      <div class="day-hd" onclick="toggleDay(${d.num})">
+        <div class="day-num-b">${String(d.num).padStart(2,'0')}</div>
+        <div class="day-info">
+          <div class="day-wd">${d.weekday}</div>
+          <div class="day-theme">${d.theme}</div>
+          <div class="day-meta"><span class="day-obj" style="color:${col}">● ${pilarLabel(d.pilar)}</span></div>
+          <div class="day-fmts">${fmts.map(f=>`<span class="day-fmt-pill" style="background:rgba(255,255,255,.07);color:var(--teal)">${f}</span>`).join('')}</div>
+        </div>
+        <div class="day-toggle" id="toggle-${d.num}">▼</div>
+      </div>
+      <div class="stories-seq" id="seq-${d.num}">
+        <div class="seq-lbl">Sequência — ${d.stories.length} story${d.stories.length>1?'s':''}</div>
+        <div class="stories-row">`;
+    d.stories.forEach(s=>{
+      html+=`<div class="sf">
+        <div class="sf-num">S${s.num}</div>
+        <div class="sf-hd">
+          <span class="sf-type ${s.type}">${s.typeLabel}</span>
+          <span class="sf-fmt">${s.format}</span>
+        </div>
+        <div class="sf-bd">
+          <div class="sf-title">${s.title}</div>
+          <div class="sf-s">
+            <div class="sf-sl">📺 Headline / Texto na Tela</div>
+            <div class="sf-headline">${s.headline}</div>
+            ${s.legenda?`<div class="sf-leg">${s.legenda}</div>`:''}
+          </div>
+          <div class="sf-s">
+            <div class="sf-sl">🎬 Direção Visual</div>
+            <div class="sf-vis">${s.visual}</div>
+          </div>
+          ${s.fala?`<div class="sf-s"><div class="sf-sl">🗣️ Texto Falado</div><div class="sf-fala">${s.fala}</div></div>`:''}
+          ${s.engage?`<div class="sf-s"><div class="sf-sl">⚙️ Interação / Formato</div><div class="sf-eng">${s.engage}</div>${getInterBadge(s.engage)}</div>`:''}
+          <div class="sf-cta">${s.cta}</div>
+        </div>
+      </div>`;
+    });
+    html+=`</div></div></div>`;
+  });
+  container.innerHTML=html;
+}
+
+function openMain(id,btn){
+  document.querySelectorAll('.tab-sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openSub(id,btn){
+  document.querySelectorAll('.sub-sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+function showWeek(n,btn){
+  document.querySelectorAll('.wbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderWeek(n);
+}
+function toggleDay(num){
+  document.getElementById(`seq-${num}`).classList.toggle('open');
+  document.getElementById(`toggle-${num}`).classList.toggle('open');
+}
+function openFeedModal(idx){
+  const v=videos[idx];
+  const pc=v.pilar==='A'?'pill-a':v.pilar==='B'?'pill-b':'pill-c';
+  document.getElementById('modal-pill').className=`pill ${pc}`;
+  document.getElementById('modal-pill').textContent=`● ${v.pilarlabel}`;
+  document.getElementById('modal-title').textContent=v.title;
+  document.getElementById('modal-idea').textContent=v.idea;
+  document.getElementById('modal-gancho').textContent=v.gancho;
+  document.getElementById('modal-obj').textContent=v.obj;
+  document.getElementById('modal-inicio').textContent=v.inicio;
+  document.getElementById('modal-meio').textContent=v.meio;
+  document.getElementById('modal-final').textContent=v.final;
+  document.getElementById('modal-cta').textContent=v.cta;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(e){
+  if(e.target===document.getElementById('modal'))document.getElementById('modal').classList.remove('open');
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')document.getElementById('modal').classList.remove('open');
+});
+
+renderFeed();
+renderWeek(1);
+renderDays();
+</script>
+</body>
+</html>
